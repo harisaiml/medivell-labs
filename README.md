@@ -1,0 +1,17 @@
+# AgencyOS
+
+Private, single-owner workspace for agency sales, clients, delivery, finance, and operations.
+
+## Start
+
+1. Follow [local setup](docs/setup/LOCAL_DEVELOPMENT.md).
+2. Copy `.env.example` to `.env.local` and add the Supabase project URL and publishable key.
+3. Disable public signups and provision the owner account in Supabase Auth.
+4. Link Supabase and apply `supabase/migrations`.
+5. Run `npm run dev`.
+
+## Checks
+
+Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
+
+Read [architecture](docs/ARCHITECTURE.md), [product scope](docs/PRODUCT_SPEC.md), [database design](docs/DATABASE_DESIGN.md), and [security rules](docs/SECURITY.md) before feature work.
