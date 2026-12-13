@@ -10,7 +10,7 @@ export default async function HomePage() {
     return (
       <main className="setup-screen">
         <section className="setup-card" aria-labelledby="setup-title">
-          <Link className="brand" href="/" aria-label="AgencyOS home"><span className="brand-mark">A</span><span><strong>AgencyOS</strong><small>Private workspace</small></span></Link>
+          <Link className="brand" href="/" aria-label="Medivell Labs home"><span className="brand-mark">M</span><span><strong>Medivell Labs</strong><small>AgencyOS workspace</small></span></Link>
           <h1 id="setup-title">Connect your workspace</h1>
           <p>Set the Supabase project URL and publishable key to enable private sign-in. Business data will live in Supabase, not this browser.</p>
           <ol className="setup-list">

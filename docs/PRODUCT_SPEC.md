@@ -1,6 +1,6 @@
 # AgencyOS product scope
 
-Private workspace for one agency owner. AgencyOS manages sales, clients, delivery, finance, automation connections, and business performance.
+Private workspace for the Medivell Labs owner. AgencyOS manages sales, clients, delivery, finance, automation connections, and business performance.
 
 ## Initial modules
 

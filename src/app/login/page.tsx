@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="auth-screen">
       <section className="auth-card" aria-labelledby="login-title">
-        <Link className="brand" href="/" aria-label="AgencyOS home"><span className="brand-mark">A</span><span><strong>AgencyOS</strong><small>Private workspace</small></span></Link>
+        <Link className="brand" href="/" aria-label="Medivell Labs home"><span className="brand-mark">M</span><span><strong>Medivell Labs</strong><small>AgencyOS workspace</small></span></Link>
         <h1 id="login-title">Welcome back</h1>
         <p>Sign in to your private agency workspace.</p>
         {error && <p className="form-error" role="alert">{error === "invalid" ? "Enter a valid email and password." : "Sign-in failed. Check your details and try again."}</p>}

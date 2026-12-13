@@ -4,9 +4,9 @@ import { modules } from "@/features/workspace/modules";
 export function Sidebar() {
   return (
     <aside className="sidebar" aria-label="Workspace navigation">
-      <Link className="brand" href="/dashboard" aria-label="AgencyOS overview">
-        <span className="brand-mark" aria-hidden="true">A</span>
-        <span><strong>AgencyOS</strong><small>Private workspace</small></span>
+      <Link className="brand" href="/dashboard" aria-label="Medivell Labs AgencyOS overview">
+        <span className="brand-mark" aria-hidden="true">M</span>
+        <span><strong>Medivell Labs</strong><small>AgencyOS workspace</small></span>
       </Link>
       <p className="nav-caption">WORKSPACE</p>
       <nav className="nav-list">

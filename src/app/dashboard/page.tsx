@@ -5,8 +5,8 @@ export default function DashboardPage() {
     <ProtectedWorkspace>
       <section className="welcome-card">
         <p className="eyebrow">AGENCY OPERATING SYSTEM</p>
-        <h1>Your workspace starts here.</h1>
-        <p>Private foundation is connected. Choose the first feature to build next.</p>
+        <h1>Medivell Labs workspace</h1>
+        <p>Your private agency operating system is ready to grow.</p>
       </section>
       <section aria-label="Agency overview" className="metric-grid">
         {["Active leads", "Deals in progress", "Monthly revenue", "Outstanding invoices"].map((label) => (

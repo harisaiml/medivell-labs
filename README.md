@@ -1,6 +1,6 @@
 # AgencyOS
 
-Private, single-owner workspace for agency sales, clients, delivery, finance, and operations.
+AgencyOS is the private, single-owner workspace for Medivell Labs sales, clients, delivery, finance, and operations.
 
 ## Start
 

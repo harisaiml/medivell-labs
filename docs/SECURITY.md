@@ -7,3 +7,5 @@
 - Validate all submitted values on the server. Treat browser state as untrusted.
 - Keep `.env*` out of Git except the placeholder `.env.example`.
 - Store timestamps in UTC; format them using the owner timezone.
+- CRM writes verify the authenticated user, validate fields with Zod, set `owner_id` server-side, and rely on RLS plus composite lead-owner foreign keys.
+- CRM CSV export requires an authenticated session, applies the same owner filters, is private/no-store, and neutralizes spreadsheet formulas.

@@ -10,7 +10,6 @@ export const modules = [
 ] as const;
 
 export const modulePages: Record<string, { title: string; description: string; next: string }> = {
-  crm: { title: "Sales CRM", description: "Leads, deals, outreach, and follow-ups in one place.", next: "The CRM feature will add lead records, pipeline stages, activities, and reminders." },
   clients: { title: "Client management", description: "Accounts, agreements, onboarding, and client history.", next: "Client records will connect won deals to onboarding and delivery." },
   projects: { title: "Project delivery", description: "Tasks, milestones, deadlines, and reusable project plans.", next: "Projects will link to client records and use owner-scoped data." },
   finance: { title: "Finance", description: "Invoices, manual payments, expenses, receivables, and profit.", next: "Money records will retain currency codes and avoid mixed-currency totals." },
