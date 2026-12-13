@@ -3,6 +3,7 @@ type Table<Row, Insert, Update = Partial<Insert>> = { Row: Row; Insert: Insert; 
 type LeadStatus = "new" | "working" | "qualified" | "converted" | "disqualified";
 type DealStage = "new_lead" | "qualified" | "contacted" | "interested" | "meeting_booked" | "proposal_sent" | "negotiation" | "won" | "lost";
 type CurrencyCode = "PKR" | "USD" | "GBP" | "AUD" | "CAD";
+type ClientStatus = "onboarding" | "active" | "paused" | "completed";
 type LeadFields = {
   company_name: string; website: string | null; linkedin_url: string | null; instagram_url: string | null;
   other_social_url: string | null; country: string | null; location: string | null; industry: string | null;
@@ -47,6 +48,16 @@ export interface Database {
         { id: string; owner_id: string; lead_id: string; due_at: string; note: string; completed_at: string | null; created_at: string; updated_at: string },
         { owner_id: string; lead_id: string; due_at: string; note: string; completed_at?: string | null; id?: string; created_at?: string; updated_at?: string },
         { due_at?: string; note?: string; completed_at?: string | null; updated_at?: string }
+      >;
+      clients: Table<
+        { id: string; owner_id: string; lead_id: string; deal_id: string; company_name: string; primary_contact_name: string; primary_contact_email: string | null; primary_contact_phone: string | null; website: string | null; started_on: string; status: ClientStatus; notes: string | null; created_at: string; updated_at: string },
+        { owner_id: string; lead_id: string; deal_id: string; company_name: string; primary_contact_name: string; primary_contact_email?: string | null; primary_contact_phone?: string | null; website?: string | null; started_on?: string; status?: ClientStatus; notes?: string | null; id?: string; created_at?: string; updated_at?: string },
+        { status?: ClientStatus; notes?: string | null; updated_at?: string }
+      >;
+      client_onboarding_items: Table<
+        { id: string; owner_id: string; client_id: string; item_key: string; title: string; position: number; completed_at: string | null; created_at: string },
+        { owner_id: string; client_id: string; item_key: string; title: string; position: number; id?: string; completed_at?: string | null; created_at?: string },
+        { completed_at?: string | null }
       >;
     };
     Views: Record<string, never>;

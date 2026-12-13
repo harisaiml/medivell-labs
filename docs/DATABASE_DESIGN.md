@@ -18,3 +18,7 @@
 ## CRM migration
 
 `20261213000000_sales_crm.sql` implements owner-scoped `leads`, `contacts`, `deals`, `activities`, and `follow_ups`. Contact email is unique per owner when present. Lead/deal relationships include `owner_id` in their foreign keys. CRM create/edit RPCs run as the authenticated invoker and take ownership from `auth.uid()`; they cannot accept a caller-supplied owner ID. Lead search uses a generated text-search document. No hard-delete permission is granted.
+
+## Client onboarding migration
+
+`20261213020000_client_onboarding.sql` adds owner-scoped `clients` and `client_onboarding_items`. Each client references one source lead and one won deal using composite owner foreign keys; a unique lead constraint prevents duplicate conversions. A trigger revalidates the won deal and active lead, snapshots the primary contact/company details, creates six onboarding steps atomically, and marks the lead converted. Checklist seeding uses a fixed-path security-definer trigger function that checks `auth.uid()` against the new owner; direct execution is revoked. Authenticated updates are limited to client status/notes and checklist completion timestamps. No hard-delete permission is granted.

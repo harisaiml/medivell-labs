@@ -9,3 +9,5 @@
 - Store timestamps in UTC; format them using the owner timezone.
 - CRM writes verify the authenticated user, validate fields with Zod, set `owner_id` server-side, and rely on RLS plus composite lead-owner foreign keys.
 - CRM CSV export requires an authenticated session, applies the same owner filters, is private/no-store, and neutralizes spreadsheet formulas.
+- Client conversion verifies the owner session, validates the won deal on the server, and revalidates conversion inside the database trigger. Client and checklist rows use owner-scoped RLS and composite foreign keys.
+- The onboarding seeding trigger is a fixed-path security-definer function. It verifies `auth.uid()` matches the client owner, runs only from the client insert trigger, and has no direct execute grant.

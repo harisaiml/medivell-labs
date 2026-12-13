@@ -10,6 +10,8 @@ AgencyOS is the private, single-owner workspace for Medivell Labs sales, clients
 4. Link Supabase and apply `supabase/migrations`.
 5. Run `npm run dev`.
 
+For client conversion and onboarding, apply `20261213020000_client_onboarding.sql` after the CRM migration; see [client setup](docs/setup/CLIENTS.md).
+
 ## Checks
 
 Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
