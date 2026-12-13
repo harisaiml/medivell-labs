@@ -26,3 +26,7 @@
 ## Project delivery migration
 
 `20261214000000_project_delivery.sql` adds owner-scoped `projects`, `project_milestones`, and `tasks`. Projects reference clients with composite owner foreign keys; milestones and tasks are similarly bound to their parent project, and tasks cannot reference a milestone from another project. The tables enable RLS with owner-scoped select, insert, and update policies; authenticated hard deletes are not granted. Tasks track status, priority, optional milestone, and due date. Milestones track due dates and completion timestamps.
+
+## Finance migration
+
+`20261215000000_finance.sql` adds owner-scoped `invoices`, `invoice_items`, `payments`, and `expenses`. Invoices reference clients through composite owner foreign keys; items and payments reference invoices with owner-scoped composite foreign keys. Monetary values retain a supported ISO currency code and must not be aggregated across currencies. Invoice items and manual payments are created through narrowly granted security-definer RPCs with a fixed search path, explicit `auth.uid()` checks, row locking for balance validation, and public/anonymous execution revoked. Direct table access is read-only for invoices, items, and payments; expenses allow owner-scoped inserts. No hard deletes are granted.

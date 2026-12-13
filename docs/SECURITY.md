@@ -11,3 +11,4 @@
 - CRM CSV export requires an authenticated session, applies the same owner filters, is private/no-store, and neutralizes spreadsheet formulas.
 - Client conversion verifies the owner session, validates the won deal on the server, and revalidates conversion inside the database trigger. Client and checklist rows use owner-scoped RLS and composite foreign keys.
 - The onboarding seeding trigger is a fixed-path security-definer function. It verifies `auth.uid()` matches the client owner, runs only from the client insert trigger, and has no direct execute grant.
+- Finance records use owner-scoped RLS and composite foreign keys for invoice/client/item/payment ownership. Invoice creation, sending, and manual payment recording use fixed-search-path security-definer RPCs with explicit `auth.uid()` ownership checks, revoked public/anonymous execution, and transaction-level balance validation. Direct item/payment table writes are not granted.
