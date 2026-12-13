@@ -22,3 +22,7 @@
 ## Client onboarding migration
 
 `20261213020000_client_onboarding.sql` adds owner-scoped `clients` and `client_onboarding_items`. Each client references one source lead and one won deal using composite owner foreign keys; a unique lead constraint prevents duplicate conversions. A trigger revalidates the won deal and active lead, snapshots the primary contact/company details, creates six onboarding steps atomically, and marks the lead converted. Checklist seeding uses a fixed-path security-definer trigger function that checks `auth.uid()` against the new owner; direct execution is revoked. Authenticated updates are limited to client status/notes and checklist completion timestamps. No hard-delete permission is granted.
+
+## Project delivery migration
+
+`20261214000000_project_delivery.sql` adds owner-scoped `projects`, `project_milestones`, and `tasks`. Projects reference clients with composite owner foreign keys; milestones and tasks are similarly bound to their parent project, and tasks cannot reference a milestone from another project. The tables enable RLS with owner-scoped select, insert, and update policies; authenticated hard deletes are not granted. Tasks track status, priority, optional milestone, and due date. Milestones track due dates and completion timestamps.

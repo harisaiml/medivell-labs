@@ -4,6 +4,9 @@ type LeadStatus = "new" | "working" | "qualified" | "converted" | "disqualified"
 type DealStage = "new_lead" | "qualified" | "contacted" | "interested" | "meeting_booked" | "proposal_sent" | "negotiation" | "won" | "lost";
 type CurrencyCode = "PKR" | "USD" | "GBP" | "AUD" | "CAD";
 type ClientStatus = "onboarding" | "active" | "paused" | "completed";
+type ProjectStatus = "planning" | "active" | "on_hold" | "completed" | "cancelled";
+type TaskStatus = "todo" | "in_progress" | "blocked" | "done";
+type TaskPriority = "low" | "normal" | "high" | "urgent";
 type LeadFields = {
   company_name: string; website: string | null; linkedin_url: string | null; instagram_url: string | null;
   other_social_url: string | null; country: string | null; location: string | null; industry: string | null;
@@ -58,6 +61,21 @@ export interface Database {
         { id: string; owner_id: string; client_id: string; item_key: string; title: string; position: number; completed_at: string | null; created_at: string },
         { owner_id: string; client_id: string; item_key: string; title: string; position: number; id?: string; completed_at?: string | null; created_at?: string },
         { completed_at?: string | null }
+      >;
+      projects: Table<
+        { id: string; owner_id: string; client_id: string; name: string; description: string | null; status: ProjectStatus; starts_on: string | null; due_on: string | null; created_at: string; updated_at: string },
+        { owner_id: string; client_id: string; name: string; description?: string | null; status?: ProjectStatus; starts_on?: string | null; due_on?: string | null; id?: string; created_at?: string; updated_at?: string },
+        { name?: string; description?: string | null; status?: ProjectStatus; starts_on?: string | null; due_on?: string | null; updated_at?: string }
+      >;
+      project_milestones: Table<
+        { id: string; owner_id: string; project_id: string; title: string; description: string | null; due_on: string | null; completed_at: string | null; created_at: string; updated_at: string },
+        { owner_id: string; project_id: string; title: string; description?: string | null; due_on?: string | null; completed_at?: string | null; id?: string; created_at?: string; updated_at?: string },
+        { title?: string; description?: string | null; due_on?: string | null; completed_at?: string | null; updated_at?: string }
+      >;
+      tasks: Table<
+        { id: string; owner_id: string; project_id: string; milestone_id: string | null; title: string; description: string | null; status: TaskStatus; priority: TaskPriority; due_on: string | null; completed_at: string | null; created_at: string; updated_at: string },
+        { owner_id: string; project_id: string; milestone_id?: string | null; title: string; description?: string | null; status?: TaskStatus; priority?: TaskPriority; due_on?: string | null; completed_at?: string | null; id?: string; created_at?: string; updated_at?: string },
+        { milestone_id?: string | null; title?: string; description?: string | null; status?: TaskStatus; priority?: TaskPriority; due_on?: string | null; completed_at?: string | null; updated_at?: string }
       >;
     };
     Views: Record<string, never>;

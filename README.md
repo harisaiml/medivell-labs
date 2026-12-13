@@ -12,6 +12,8 @@ AgencyOS is the private, single-owner workspace for Medivell Labs sales, clients
 
 For client conversion and onboarding, apply `20261213020000_client_onboarding.sql` after the CRM migration; see [client setup](docs/setup/CLIENTS.md).
 
+For project delivery, apply `20261214000000_project_delivery.sql` after CRM and client onboarding; see [project setup](docs/setup/PROJECTS.md).
+
 ## Checks
 
 Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.

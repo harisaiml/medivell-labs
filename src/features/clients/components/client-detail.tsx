@@ -35,6 +35,11 @@ export function ClientDetail({ client, deal, items, error }: Props) {
         <article><span>Company website</span><strong className="client-website-metric">{website ? <a href={website} target="_blank" rel="noreferrer">Visit website ↗</a> : "—"}</strong><small>Captured from the original lead</small></article>
       </div>
 
+      <section className="client-panel client-projects-link-panel" aria-label="Client project delivery">
+        <div className="client-panel-heading"><div><p className="client-eyebrow">DELIVERY</p><h2>Project work</h2></div><Link className="crm-button secondary" href={`/projects?clientId=${encodeURIComponent(client.id)}`}>View client projects ↗</Link></div>
+        <p className="client-empty">Create projects, milestones, and tasks for this client in the project workspace.</p>
+      </section>
+
       <section className="client-panel client-checklist-panel" aria-labelledby="onboarding-title">
         <div className="client-panel-heading"><div><p className="client-eyebrow">A GREAT START</p><h2 id="onboarding-title">Onboarding checklist</h2></div><span>{completedCount} / {items.length} complete</span></div>
         <div className="client-progress-large" role="progressbar" aria-label="Onboarding progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: `${percent}%` }} /></div>
