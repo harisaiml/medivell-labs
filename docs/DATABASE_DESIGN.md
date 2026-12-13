@@ -17,7 +17,7 @@
 
 ## CRM migration
 
-`20261213000000_sales_crm.sql` implements owner-scoped `leads`, `contacts`, `deals`, `activities`, and `follow_ups`. Contact email is unique per owner when present. Lead/deal relationships include `owner_id` in their foreign keys. CRM create/edit RPCs run as the authenticated invoker and take ownership from `auth.uid()`; they cannot accept a caller-supplied owner ID. Lead search uses a generated text-search document. No hard-delete permission is granted.
+`20261213000000_sales_crm.sql` implements owner-scoped `leads`, `contacts`, `deals`, `activities`, and `follow_ups`. Contact email is unique per owner when present. Lead/deal relationships include `owner_id` in their foreign keys. CRM create/edit RPCs run as the authenticated invoker and take ownership from `auth.uid()`; they cannot accept a caller-supplied owner ID. A restricted trigger keeps the lead search vector synchronized, including requested services. No hard-delete permission is granted.
 
 ## Client onboarding migration
 

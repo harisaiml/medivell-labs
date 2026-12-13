@@ -23,6 +23,14 @@ describe("CRM database security migration", () => {
     expect(migration).not.toMatch(/grant\s+delete\s+on\s+public\./i);
   });
 
+  it("keeps the lead search vector synchronized without a non-immutable generated expression", () => {
+    expect(migration).toMatch(/search_document tsvector not null default ''::tsvector/i);
+    expect(migration).toMatch(/create function public\.set_crm_lead_search_document\(\)[\s\S]+?array_to_string\(new\.services_required/i);
+    expect(migration).toMatch(/create trigger leads_search_document before insert or update on public\.leads\s+for each row execute function public\.set_crm_lead_search_document\(\)/i);
+    expect(migration).toMatch(/revoke all on function public\.set_crm_lead_search_document\(\) from public, anon, authenticated/i);
+    expect(migration).not.toMatch(/search_document tsvector generated always as/i);
+  });
+
   it("keeps lead RPCs invoker-scoped and executable only by authenticated owners", () => {
     expect((migration.match(/security invoker/gi) ?? []).length).toBe(2);
     expect(migration).toMatch(/grant execute on function public\.create_crm_lead\([\s\S]+? to authenticated;/i);

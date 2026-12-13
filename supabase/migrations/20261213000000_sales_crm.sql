@@ -13,14 +13,7 @@ create table public.leads (
   services_required text[] not null default '{}',
   status text not null default 'new' check (status in ('new', 'working', 'qualified', 'converted', 'disqualified')),
   notes text,
-  search_document tsvector generated always as (
-    to_tsvector(
-      'simple'::regconfig,
-      coalesce(company_name, '') || ' ' || coalesce(country, '') || ' ' || coalesce(location, '') || ' ' ||
-      coalesce(industry, '') || ' ' || coalesce(lead_source, '') || ' ' ||
-      coalesce(array_to_string(services_required, ' '), '') || ' ' || coalesce(notes, '')
-    )
-  ) stored,
+  search_document tsvector not null default ''::tsvector,
   deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -92,6 +85,27 @@ create index deals_owner_stage_created_idx on public.deals (owner_id, stage, cre
 create index deals_owner_lead_idx on public.deals (owner_id, lead_id);
 create index activities_owner_lead_time_idx on public.activities (owner_id, lead_id, occurred_at desc);
 create index follow_ups_owner_due_idx on public.follow_ups (owner_id, due_at) where completed_at is null;
+
+create function public.set_crm_lead_search_document()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.search_document := pg_catalog.to_tsvector(
+    'simple'::pg_catalog.regconfig,
+    coalesce(new.company_name, '') || ' ' || coalesce(new.country, '') || ' ' || coalesce(new.location, '') || ' ' ||
+    coalesce(new.industry, '') || ' ' || coalesce(new.lead_source, '') || ' ' ||
+    coalesce(pg_catalog.array_to_string(new.services_required, ' '), '') || ' ' || coalesce(new.notes, '')
+  );
+  return new;
+end;
+$$;
+
+revoke all on function public.set_crm_lead_search_document() from public, anon, authenticated;
+
+create trigger leads_search_document before insert or update on public.leads
+  for each row execute function public.set_crm_lead_search_document();
 
 create trigger leads_updated_at before update on public.leads
   for each row execute function public.set_updated_at();
