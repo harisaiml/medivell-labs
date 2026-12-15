@@ -1,0 +1,75 @@
+import "server-only";
+import OpenAI from "openai";
+import { z } from "zod";
+import { getAiEnv } from "../env";
+import { AiGatewayError, type AiProvider, type CompletionRequest } from "../types";
+
+function client() {
+  const key = getAiEnv().openAiApiKey;
+  if (!key) throw new AiGatewayError("configuration", "OpenAI is not configured.");
+  return new OpenAI({ apiKey: key, maxRetries: 0 });
+}
+
+export const openAiProvider: AiProvider = {
+  async complete<T>(request: CompletionRequest<T>) {
+    const abort = AbortSignal.timeout(request.timeoutMs);
+    const signal = request.signal ? AbortSignal.any([abort, request.signal]) : abort;
+    try {
+      const response = await client().responses.create({
+        model: request.model,
+        instructions: request.system,
+        input: request.input,
+        max_output_tokens: request.maxOutputTokens,
+        text: { format: { type: "json_schema", name: "agencyos_output", strict: true, schema: z.toJSONSchema(request.outputSchema) as Record<string, unknown> } },
+      }, { signal });
+      const raw = response.output_text;
+      if (!raw) throw new AiGatewayError("incomplete", "The provider returned no structured output.");
+      return {
+        value: request.outputSchema.parse(JSON.parse(raw)) as T,
+        provider: "openai" as const,
+        model: response.model,
+        requestId: response.id,
+        usage: {
+          inputTokens: response.usage?.input_tokens ?? null,
+          outputTokens: response.usage?.output_tokens ?? null,
+          cachedInputTokens: response.usage?.input_tokens_details?.cached_tokens ?? null,
+          reasoningTokens: response.usage?.output_tokens_details?.reasoning_tokens ?? null,
+        },
+      };
+    } catch (error) {
+      if (error instanceof AiGatewayError) throw error;
+      if (error instanceof z.ZodError || error instanceof SyntaxError) throw new AiGatewayError("incomplete", "The provider output did not match the required schema.");
+      if (error instanceof OpenAI.APIError) {
+        if (error.status === 429) throw new AiGatewayError("rate_limited", "The AI provider rate limit was reached.", true);
+        if (error.status === 401 || error.status === 403) throw new AiGatewayError("configuration", "The AI provider rejected its credentials.");
+        if (error.status === 408 || error.status >= 500) throw new AiGatewayError("provider", "The AI provider is temporarily unavailable.", true);
+      }
+      throw new AiGatewayError("provider", "The AI provider request failed.");
+    }
+  },
+  async *stream(request: Omit<CompletionRequest<unknown>, "outputSchema">) {
+    const abort = AbortSignal.timeout(request.timeoutMs);
+    const signal = request.signal ? AbortSignal.any([abort, request.signal]) : abort;
+    try {
+      const stream = await client().responses.create({ model: request.model, instructions: request.system, input: request.input, stream: true, max_output_tokens: request.maxOutputTokens }, { signal });
+      for await (const event of stream) {
+        if (event.type === "response.output_text.delta") yield { type: "text.delta", text: event.delta };
+        if (event.type === "response.completed") {
+          yield {
+            type: "usage.final",
+            requestId: event.response.id,
+            usage: {
+              inputTokens: event.response.usage?.input_tokens ?? null,
+              outputTokens: event.response.usage?.output_tokens ?? null,
+              cachedInputTokens: event.response.usage?.input_tokens_details?.cached_tokens ?? null,
+              reasoningTokens: event.response.usage?.output_tokens_details?.reasoning_tokens ?? null,
+            },
+          };
+          yield { type: "completed" };
+        }
+      }
+    } catch {
+      throw new AiGatewayError("provider", "The AI provider stream failed.", true);
+    }
+  },
+};

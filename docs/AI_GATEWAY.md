@@ -1,6 +1,6 @@
 # AI Gateway
 
-**Status:** target contract for a later approved implementation. This phase does not add SDKs or provider calls.
+**Status:** gateway foundation implemented; its Supabase migration is applied and RLS verified. No agent executors, UI, or public AI endpoint are included.
 
 ## Contract
 
@@ -43,7 +43,11 @@ Types are illustrative, not a committed API. Runtime schemas and dependency dire
 - Normalize text, structured values, tool-call proposals, finish state, token usage, latency, and provider request IDs. Preserve only the minimum provider-specific continuation needed to complete a tool cycle.
 - Validate every structured result with the exact feature Zod schema after provider parsing. Handle refusal, missing candidate, truncation, malformed data, and safety blocks as explicit outcomes.
 
-The initial dependency proposal is the official `openai` package and official `@google/genai` package. Confirm supported Node versions, package versions, and current API surface in the implementation PR before adding them.
+The gateway pins the official `openai` 7.74.1 package and `@google/genai` 3.9.0 package. Both require Node.js 22 or later, so `package.json` sets `engines.node` to `>=22`. Provider calls use these official SDKs and remain server-only.
+
+Use `runConfigured` for structured results and `runConfiguredStream` for text streams. Both require the authenticated owner session, an enabled database configuration, a matching verified model capability, an explicit versioned pricing snapshot, and a run idempotency key. They start a run and reserve the configured maximum cost before contacting a provider, then settle reported usage (or the reserved cap if streaming usage is unavailable). Partial/cancelled streams release unspent reservations. Provider retries are bounded to one retry for normalized transient completion errors; streams are not retried after output begins. Provider fallback is disabled.
+
+The gateway phase creates only provider-call primitives and run accounting. It does not create agent prompts, tools, agent UI, or an HTTP endpoint. The fixed agent-key values in the schema are reserved configuration slots and do not mean those agents are implemented.
 
 ## Model routing and capabilities
 

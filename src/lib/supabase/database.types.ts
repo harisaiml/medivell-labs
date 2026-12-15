@@ -10,6 +10,8 @@ type TaskPriority = "low" | "normal" | "high" | "urgent";
 type InvoiceStatus = "draft" | "sent" | "void";
 type PaymentMethod = "bank_transfer" | "cash" | "card" | "other";
 type ExpenseCategory = "software" | "contractor" | "marketing" | "operations" | "travel" | "other";
+type AiAgentKey = "research" | "planning" | "lead_discovery" | "assistant";
+type AiProvider = "openai" | "gemini";
 type LeadFields = {
   company_name: string; website: string | null; linkedin_url: string | null; instagram_url: string | null;
   other_social_url: string | null; country: string | null; location: string | null; industry: string | null;
@@ -100,6 +102,31 @@ export interface Database {
         { owner_id: string; description: string; category: ExpenseCategory; amount: number; currency_code: CurrencyCode; spent_on?: string; notes?: string | null; id?: string; created_at?: string; updated_at?: string },
         { description?: string; category?: ExpenseCategory; amount?: number; currency_code?: CurrencyCode; spent_on?: string; notes?: string | null; updated_at?: string }
       >;
+      ai_agent_configs: Table<
+        { id: string; owner_id: string; agent_key: AiAgentKey; provider: AiProvider; model_id: string; enabled: boolean; max_input_tokens: number; max_output_tokens: number; timeout_ms: number; max_run_cost_usd: number; daily_budget_usd: number | null; monthly_budget_usd: number | null; capability_verified_at: string | null; capability_source: string | null; created_at: string; updated_at: string },
+        { owner_id: string; agent_key: AiAgentKey; provider: AiProvider; model_id: string; enabled?: boolean; max_input_tokens?: number; max_output_tokens?: number; timeout_ms?: number; max_run_cost_usd?: number; daily_budget_usd?: number | null; monthly_budget_usd?: number | null; capability_verified_at?: string | null; capability_source?: string | null; id?: string; created_at?: string; updated_at?: string },
+        { provider?: AiProvider; model_id?: string; enabled?: boolean; max_input_tokens?: number; max_output_tokens?: number; timeout_ms?: number; max_run_cost_usd?: number; daily_budget_usd?: number | null; monthly_budget_usd?: number | null; capability_verified_at?: string | null; capability_source?: string | null; updated_at?: string }
+      >;
+      ai_owner_budgets: Table<
+        { owner_id: string; daily_budget_usd: number | null; monthly_budget_usd: number | null; created_at: string; updated_at: string },
+        { owner_id: string; daily_budget_usd?: number | null; monthly_budget_usd?: number | null; created_at?: string; updated_at?: string },
+        { daily_budget_usd?: number | null; monthly_budget_usd?: number | null; updated_at?: string }
+      >;
+      ai_agent_runs: Table<
+        { id: string; owner_id: string; agent_key: AiAgentKey; status: "queued" | "running" | "succeeded" | "failed" | "cancelled"; provider: AiProvider | null; model_id: string | null; idempotency_key: string | null; summary: string | null; error_code: string | null; input_digest: string | null; created_at: string; started_at: string | null; completed_at: string | null },
+        { owner_id: string; agent_key: AiAgentKey; status?: "queued" | "running" | "succeeded" | "failed" | "cancelled"; provider?: AiProvider | null; model_id?: string | null; idempotency_key?: string | null; summary?: string | null; error_code?: string | null; input_digest?: string | null; id?: string; created_at?: string; started_at?: string | null; completed_at?: string | null },
+        never
+      >;
+      ai_usage_events: Table<
+        { id: string; owner_id: string; run_id: string; provider: AiProvider; model_id: string; attempt: number; provider_request_id: string | null; input_tokens: number | null; output_tokens: number | null; cached_input_tokens: number | null; reasoning_tokens: number | null; estimated_cost_usd: number; pricing_snapshot: Json; cost_is_estimate: boolean; recorded_at: string },
+        never,
+        never
+      >;
+      ai_budget_reservations: Table<
+        { id: string; owner_id: string; run_id: string; reserved_usd: number; settled_cost_usd: number | null; status: "reserved" | "settled" | "released" | "expired"; created_at: string; expires_at: string; settled_at: string | null },
+        never,
+        never
+      >;
     };
     Views: Record<string, never>;
     Functions: {
@@ -120,6 +147,17 @@ export interface Database {
         Args: { p_invoice_id: string; p_amount: number; p_paid_on: string; p_method: string; p_reference: string | null };
         Returns: string;
       };
+      start_ai_run: {
+        Args: { p_agent_key: AiAgentKey; p_idempotency_key: string };
+        Returns: { run_id: string; provider: AiProvider; model_id: string; max_input_tokens: number; max_output_tokens: number; timeout_ms: number; max_run_cost_usd: number }[];
+      };
+      reserve_ai_budget: { Args: { p_run_id: string; p_reserved_usd: number }; Returns: string };
+      settle_ai_budget: {
+        Args: { p_reservation_id: string; p_provider: AiProvider; p_model_id: string; p_attempt: number; p_provider_request_id: string | null; p_input_tokens: number | null; p_output_tokens: number | null; p_cached_input_tokens: number | null; p_reasoning_tokens: number | null; p_cost_usd: number; p_pricing_snapshot: Json; p_cost_is_estimate?: boolean };
+        Returns: string;
+      };
+      release_ai_budget: { Args: { p_reservation_id: string }; Returns: undefined };
+      finish_ai_run: { Args: { p_run_id: string; p_status: "succeeded" | "failed" | "cancelled"; p_summary?: string | null; p_error_code?: string | null }; Returns: undefined };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

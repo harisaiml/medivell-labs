@@ -1,6 +1,6 @@
 # Proposed AI database schema
 
-**Status:** design only. This phase creates no migration or table. Every table below requires a separately reviewed SQL migration, RLS tests, and a verified Supabase application before any code depends on it.
+**Status:** gateway foundation implemented and applied. `ai_agent_configs`, `ai_owner_budgets`, `ai_agent_runs`, `ai_usage_events`, and `ai_budget_reservations` are in `20261215044852_ai_gateway.sql`. Approval requests, artifacts, events, and memories remain design only.
 
 ## Design rules
 
@@ -77,4 +77,4 @@ The server creates run and usage metadata after authentication. For the first ve
 
 Long-running n8n callbacks use a random, expiring correlation token or an HMAC-signed request bound to `run_id`, timestamp, nonce, and payload hash. Store only its digest where persisted, compare in constant time, reject replay, and never accept a callback-supplied owner. Consider an `ai_agent_runs` status transition RPC with a fixed search path, explicit run-owner validation, and a narrowly granted execute role.
 
-No AI tables should be migrated until the gateway implementation plan is explicitly approved. Apply migrations through the configured Supabase project, then verify the migration ledger and RLS in the same phase.
+The gateway migration is applied only after local validation and is verified against the configured Supabase migration ledger. Later AI schema remains blocked until its feature plan is approved.
