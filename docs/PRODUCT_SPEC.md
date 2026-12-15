@@ -9,7 +9,7 @@ Private workspace for the Medivell Labs owner. AgencyOS manages sales, clients, 
 - Client management and onboarding
 - Project delivery: tasks, milestones, deadlines, and templates
 - Finance: invoices, manual payments, expenses, receivables, and profit
-- Automation connections, using n8n for execution
+- AI Workflows, using n8n for execution
 - Business intelligence
 - Workspace settings
 
