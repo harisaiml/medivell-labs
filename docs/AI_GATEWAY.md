@@ -1,6 +1,6 @@
 # AI Gateway
 
-**Status:** gateway foundation implemented; its Supabase migration is applied and RLS verified. No agent executors, UI, or public AI endpoint are included.
+**Status:** gateway foundation, owner provider settings, and owner-only AI usage reporting are implemented; their Supabase migrations are applied and RLS verified. No agent executors or public AI endpoint are included.
 
 ## Contract
 
@@ -47,7 +47,7 @@ The gateway pins the official `openai` 7.74.1 package and `@google/genai` 3.9.0 
 
 Use `runConfigured` for structured results and `runConfiguredStream` for text streams. Both require the authenticated owner session, an enabled database configuration, a matching verified model capability, saved pricing rates with effective date and HTTPS source, and a run idempotency key. The pricing snapshot comes from the owner configuration returned by `start_ai_run`; callers cannot supply or override rates. The gateway starts a run and reserves the configured maximum cost before contacting a provider, then settles reported usage (or the reserved cap if streaming usage is unavailable). Partial/cancelled streams release unspent reservations. Provider retries are bounded to one retry for normalized transient completion errors; streams are not retried after output begins. Provider fallback is disabled.
 
-The gateway phase creates only provider-call primitives and run accounting. It does not create agent prompts, tools, agent UI, or an HTTP endpoint. The fixed agent-key values in the schema are reserved configuration slots and do not mean those agents are implemented.
+The gateway phase creates only provider-call primitives and run accounting. The owner-only `/analytics` view reports bounded usage, reservations, and run metadata; it does not expose prompts or outputs. No agent prompts, tools, agent UI, or public HTTP endpoint are included. The fixed agent-key values in the schema are reserved configuration slots and do not mean those agents are implemented.
 
 ## Model routing and capabilities
 
