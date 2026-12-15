@@ -1,6 +1,6 @@
 # AI testing strategy
 
-**Status:** planned. No provider SDKs, agent tools, or AI database schema exist yet.
+**Status:** gateway, provider adapters, settings, and AI database schema are implemented. Agent tools and opt-in live-provider validation remain future work.
 
 ## Principles
 

@@ -1,25 +1,8 @@
 import { ProtectedWorkspace } from "@/components/workspace/protected-workspace";
+import { ExecutiveDashboard } from "@/features/dashboard/components/executive-dashboard";
+import { loadExecutiveDashboard } from "@/features/dashboard/queries";
 
-export default function DashboardPage() {
-  return (
-    <ProtectedWorkspace>
-      <section className="welcome-card">
-        <p className="eyebrow">AGENCY OPERATING SYSTEM</p>
-        <h1>Medivell Labs workspace</h1>
-        <p>Your private agency operating system is ready to grow.</p>
-      </section>
-      <section aria-label="Agency overview" className="metric-grid">
-        {["Active leads", "Deals in progress", "Monthly revenue", "Outstanding invoices"].map((label) => (
-          <article className="metric-card" key={label}>
-            <div className="metric-label">{label}</div><div className="metric-value">—</div>
-            <div className="metric-note">Metrics appear when the related feature is connected.</div>
-          </article>
-        ))}
-      </section>
-      <div className="dashboard-grid">
-        <section className="panel"><div className="panel-heading"><h2>Projects needing attention</h2><p>Delivery alerts appear here.</p></div><div className="panel-body"><span className="badge">No project data yet</span></div></section>
-        <section className="panel"><div className="panel-heading"><h2>Today’s tasks</h2><p>Your next steps, in one list.</p></div><div className="panel-body"><span className="badge">No tasks yet</span></div></section>
-      </div>
-    </ProtectedWorkspace>
-  );
+export default async function DashboardPage() {
+  const data = await loadExecutiveDashboard();
+  return <ProtectedWorkspace><ExecutiveDashboard {...data} /></ProtectedWorkspace>;
 }

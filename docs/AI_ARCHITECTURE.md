@@ -1,6 +1,6 @@
 # AgencyOS AI architecture
 
-**Status:** proposed architecture, documentation only. No provider adapter, agent, AI table, or credential workflow is implemented by this phase.
+**Status:** gateway foundation, provider/model settings, usage accounting, and owner-only AI usage reporting are implemented. Agent executors, tool dispatch, and live provider requests are not active.
 
 ## Goals and boundaries
 
@@ -34,7 +34,7 @@ flowchart LR
   L[n8n for approved long-running jobs] --> W
 ```
 
-The diagram describes a target design. The `/automations` route remains a placeholder. `/settings` contains owner-only AI provider/model configuration and budget controls; n8n and agent features have not been connected.
+The diagram describes the target architecture beyond the implemented gateway. `/automations` (shown as AI Workflows in navigation) remains a placeholder. `/settings` contains owner-only AI provider/model configuration and budget controls; n8n and agent execution have not been connected.
 
 ## Responsibilities
 

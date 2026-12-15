@@ -11,6 +11,10 @@
 
 Keep the first release as one Next.js application and one Supabase project. Add infrastructure only for a documented product requirement.
 
-## AI (planned, not implemented)
+## Executive dashboard
 
-Future AI features use a centralized, server-only, provider-independent gateway for OpenAI and Gemini. Static code defines agent identities, tool allowlists, and permission scopes; Supabase stores owner-scoped operational state. Provider output is untrusted, parsed with Zod, and tools execute only through narrow application services. Human approval gates sensitive writes. Use n8n for approved long-running external workflows instead of a custom automation engine. See [AI architecture](AI_ARCHITECTURE.md) and the supporting AI design documents. These are target decisions only; no gateway or agent runtime exists yet.
+`/dashboard` loads a read-only PostgreSQL summary for the authenticated owner. The function uses the profile timezone for daily/monthly boundaries, groups monetary values by currency, and returns only bounded task and follow-up lists. It runs as the caller and remains subject to existing RLS.
+
+## AI infrastructure
+
+The server-only OpenAI/Gemini gateway foundation, provider settings, run accounting, and AI usage reporting are implemented. No agent execution or live provider requests have been made. Future agent work requires an explicit phase approval; provider output remains untrusted, parsed with Zod, and sensitive writes require owner approval. Use n8n for approved long-running external workflows instead of a custom automation engine. See [AI architecture](AI_ARCHITECTURE.md) and the supporting AI design documents.

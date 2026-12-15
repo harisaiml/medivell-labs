@@ -77,4 +77,4 @@ The server creates run and usage metadata after authentication. For the first ve
 
 Long-running n8n callbacks use a random, expiring correlation token or an HMAC-signed request bound to `run_id`, timestamp, nonce, and payload hash. Store only its digest where persisted, compare in constant time, reject replay, and never accept a callback-supplied owner. Consider an `ai_agent_runs` status transition RPC with a fixed search path, explicit run-owner validation, and a narrowly granted execute role.
 
-The gateway migration is applied only after local validation and is verified against the configured Supabase migration ledger. Later AI schema remains blocked until its feature plan is approved.
+The gateway and provider-settings migrations are applied and verified against the Supabase migration ledger. Any later AI schema (such as approvals, artifacts, events, or memories) remains design-only until its feature plan is approved.

@@ -158,6 +158,7 @@ export interface Database {
       };
       release_ai_budget: { Args: { p_reservation_id: string }; Returns: undefined };
       finish_ai_run: { Args: { p_run_id: string; p_status: "succeeded" | "failed" | "cancelled"; p_summary?: string | null; p_error_code?: string | null }; Returns: undefined };
+      get_executive_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

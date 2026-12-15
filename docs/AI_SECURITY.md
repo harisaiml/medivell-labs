@@ -1,6 +1,6 @@
 # AI security and privacy
 
-**Status:** required controls for future implementation; no AI requests or agents are active today.
+**Status:** security requirements for the implemented gateway/settings/reporting foundation and any future agent execution. No live provider requests or agent executions have been made.
 
 ## Credentials
 
