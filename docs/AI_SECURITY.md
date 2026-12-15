@@ -5,6 +5,7 @@
 ## Credentials
 
 - Keep OpenAI/Gemini keys in the hosting platform's server-only secret manager and local ignored `.env.local` for development. Validate required variables server-side; never prefix with `NEXT_PUBLIC_`.
+- Keep the n8n API key in server-only `N8N_API_KEY`; use `N8N_API_BASE_URL` for the HTTPS API base ending in `/api/v1`. Use only the workflow-list and execution-list scopes where supported. Never return the key or raw execution data to the browser.
 - Never put keys in Git, SQL, ordinary Supabase rows, browser/network responses, prompt text, n8n payloads, command logs, error messages, or telemetry.
 - Start with deployment secrets and a documented rotation process. Do not build a database credential UI in the first gateway. If a later product requirement demands user-managed keys, use a reviewed encrypted secret service and a narrowly scoped server access path.
 - Use least-privileged, application-specific provider credentials; separate development and production keys/projects where supported. Rotate and revoke on suspected exposure.

@@ -6,4 +6,25 @@ export const aiEnvSchema = z.object({
   GEMINI_API_KEY: optionalSecret,
 });
 
+const optionalUrl = z.preprocess((value) => typeof value === "string" && value.trim() === "" ? undefined : value, z.string().url().optional());
+export const n8nEnvSchema = z.object({
+  N8N_API_BASE_URL: optionalUrl,
+  N8N_API_KEY: optionalSecret,
+}).superRefine((value, context) => {
+  if (Boolean(value.N8N_API_BASE_URL) !== Boolean(value.N8N_API_KEY)) {
+    context.addIssue({ code: "custom", message: "Set both n8n API environment variables or leave both empty." });
+  }
+  if (value.N8N_API_BASE_URL) {
+    try {
+      const url = new URL(value.N8N_API_BASE_URL);
+      const localHttp = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+      if ((url.protocol !== "https:" && !localHttp) || url.username || url.password || url.search || url.hash || !url.pathname.replace(/\/$/, "").endsWith("/api/v1")) {
+        context.addIssue({ code: "custom", path: ["N8N_API_BASE_URL"], message: "Use an HTTPS n8n API base URL ending in /api/v1 (HTTP is allowed only for localhost)." });
+      }
+    } catch {
+      context.addIssue({ code: "custom", path: ["N8N_API_BASE_URL"], message: "Enter a valid n8n API base URL." });
+    }
+  }
+});
+
 export type AiEnv = z.infer<typeof aiEnvSchema>;

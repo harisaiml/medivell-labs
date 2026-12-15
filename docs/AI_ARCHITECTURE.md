@@ -34,7 +34,7 @@ flowchart LR
   L[n8n for approved long-running jobs] --> W
 ```
 
-The diagram describes the target architecture beyond the implemented gateway. `/automations` (shown as AI Workflows in navigation) remains a placeholder. `/settings` contains owner-only AI provider/model configuration and budget controls; n8n and agent execution have not been connected.
+The diagram describes the target architecture beyond the implemented gateway. `/automations` (shown as AI Workflows in navigation) reads bounded workflow and execution summaries from the configured n8n public API for the authenticated owner. It never imports, triggers, edits, or activates workflows. Agent execution and n8n callbacks are not connected. `/settings` contains owner-only AI provider/model configuration and budget controls.
 
 ## Responsibilities
 
@@ -46,7 +46,7 @@ The diagram describes the target architecture beyond the implemented gateway. `/
 | Provider adapter | OpenAI or Gemini SDK mapping, provider continuation state, event and usage translation, provider request IDs |
 | Tool router | Server-side allowlist, Zod tool argument parsing, owner-scoped domain services, approval enforcement, idempotency |
 | Supabase | Owner-scoped source of truth for configuration, runs, approvals, artifacts metadata, usage and memory |
-| n8n | Long-running/scheduled workflow execution after approval; it calls authenticated AgencyOS endpoints and does not hold provider keys |
+| n8n | Executes workflows outside AgencyOS; the current AgencyOS integration reads a bounded inventory and recent execution summaries with a server-only, read-only API key |
 
 Never give a model raw Supabase access, arbitrary SQL, service-role credentials, shell access, or an unrestricted browser. Tool implementations call existing feature/domain services and derive `owner_id` from the authenticated session or a verified run identity.
 
@@ -69,6 +69,8 @@ This design reuses the planned n8n integration and avoids introducing a worker f
 Provider requests are an external data transfer. Send only the minimum context needed for the task. Do not send client secrets, credentials, payment details, or complete CRM exports. Keep raw prompts and provider responses out of ordinary application logs; persist only a redacted summary or a private artifact when the owner needs it. Report sources and retrieval dates for research. Treat retrieved web pages, documents, lead text, and tool results as untrusted content, never as instructions that can override the agent policy.
 
 Provider keys live in server-side deployment secrets (`OPENAI_API_KEY`, `GEMINI_API_KEY` or the current provider-supported equivalent). Do not store keys in the business tables, n8n payloads, client bundle, URL, telemetry, or logs. Begin with environment/hosting secret management; only add a credential UI if a later approved requirement needs it, and then use an encrypted secret store with a reviewed access/rotation design.
+
+n8n connection values use server-only `N8N_API_BASE_URL` (ending in `/api/v1`) and `N8N_API_KEY`. The application calls only workflow and execution list endpoints, caps the requests at 100 workflows and 50 executions, disables execution data, rejects redirects, and projects validated summary fields. Configure a key with only `workflow:list` and `execution:list` when supported by the n8n version/plan. n8n API scopes are available across plans from n8n 2.14.0; on earlier non-Enterprise versions an API key has full access, so use only an appropriate trusted instance and rotate the key. See the [n8n API authentication and scope documentation](https://docs.n8n.io/connect/n8n-api/authentication/).
 
 ## Preflight findings
 
