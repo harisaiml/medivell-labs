@@ -34,7 +34,7 @@ flowchart LR
   L[n8n for approved long-running jobs] --> W
 ```
 
-The diagram describes the target architecture beyond the implemented gateway. `/automations` (shown as AI Workflows in navigation) reads bounded workflow and execution summaries from the configured n8n public API for the authenticated owner. It never imports, triggers, edits, or activates workflows. Agent execution and n8n callbacks are not connected. `/settings` contains owner-only AI provider/model configuration and budget controls.
+The diagram describes the target architecture beyond the implemented gateway. `/automations` (shown as AI Workflows in navigation) provides owner-scoped idea notes and a private reference library for workflow export files. It optionally reads bounded workflow and execution summaries from the configured n8n public API. It never imports, triggers, edits, activates, or executes workflow files. Agent execution and n8n callbacks are not connected. `/settings` contains owner-only AI provider/model configuration and budget controls.
 
 ## Responsibilities
 
@@ -46,7 +46,8 @@ The diagram describes the target architecture beyond the implemented gateway. `/
 | Provider adapter | OpenAI or Gemini SDK mapping, provider continuation state, event and usage translation, provider request IDs |
 | Tool router | Server-side allowlist, Zod tool argument parsing, owner-scoped domain services, approval enforcement, idempotency |
 | Supabase | Owner-scoped source of truth for configuration, runs, approvals, artifacts metadata, usage and memory |
-| n8n | Executes workflows outside AgencyOS; the current AgencyOS integration reads a bounded inventory and recent execution summaries with a server-only, read-only API key |
+| AI Workflows hub | Owner-scoped notes and workflow export metadata in PostgreSQL; workflow bytes in a private Supabase Storage bucket |
+| n8n | Executes workflows outside AgencyOS; the optional AgencyOS integration reads a bounded inventory and recent execution summaries with a server-only, read-only API key |
 
 Never give a model raw Supabase access, arbitrary SQL, service-role credentials, shell access, or an unrestricted browser. Tool implementations call existing feature/domain services and derive `owner_id` from the authenticated session or a verified run identity.
 

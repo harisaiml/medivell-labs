@@ -1,6 +1,6 @@
 # Proposed AI database schema
 
-**Status:** gateway foundation and owner AI settings are implemented and applied. The owner-only AI usage dashboard reads bounded usage, run, and reservation records from the existing schema; it adds no tables. The gateway tables are in `20261215044852_ai_gateway.sql`; provider pricing fields and the configuration-returning `start_ai_run` function are in `20261215054825_ai_provider_settings.sql`. Approval requests, artifacts, events, and memories remain design only.
+**Status:** gateway foundation and owner AI settings are implemented and applied. The owner-only AI usage dashboard reads bounded usage, run, and reservation records from the existing schema; it adds no tables. The gateway tables are in `20261215044852_ai_gateway.sql`; provider pricing fields and the configuration-returning `start_ai_run` function are in `20261215054825_ai_provider_settings.sql`. Workflow hub notes and private workflow-file metadata are in `20261215105555_workflow_notes_and_assets.sql`. Agent approval requests, AI artifacts, events, and memories remain design only.
 
 ## Design rules
 
@@ -11,6 +11,10 @@
 - Avoid storing raw prompts/responses by default. Persist redacted run metadata, typed outputs the owner wants to keep, citations, and private artifact paths.
 
 ## Proposed tables
+
+### `workflow_notes` and `workflow_assets`
+
+The AI Workflows page stores owner sticky notes and metadata for text workflow exports. Files are kept in the private `agency-workflow-library` Storage bucket under an owner UUID path. The bucket accepts JSON, YAML, Markdown, and plain text up to 2 MB; workflow files are references only and are never imported or executed. Table and Storage RLS policies both restrict access to the signed-in owner.
 
 ### `ai_agent_configs`
 

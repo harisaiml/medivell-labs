@@ -6,7 +6,7 @@
 - Server Actions / Route Handlers validate untrusted input with Zod.
 - Exposed tables use owner-scoped Row Level Security. Service-role credentials are server-only and reserved for explicit administrative work.
 - Supabase Storage holds files; metadata and ownership live in PostgreSQL.
-- n8n executes external automations; AgencyOS stores connection metadata and run logs.
+- AI Workflows stores owner notes and private workflow files in Supabase; an optional read-only n8n panel reports workflow activity.
 - Feature code stays under `src/features`; shared UI and server utilities stay under `src/components` and `src/lib`.
 
 Keep the first release as one Next.js application and one Supabase project. Add infrastructure only for a documented product requirement.
@@ -17,4 +17,4 @@ Keep the first release as one Next.js application and one Supabase project. Add 
 
 ## AI infrastructure
 
-The server-only OpenAI/Gemini gateway foundation, provider settings, run accounting, and AI usage reporting are implemented. No agent execution or live provider requests have been made. Future agent work requires an explicit phase approval; provider output remains untrusted, parsed with Zod, and sensitive writes require owner approval. Use n8n for approved long-running external workflows instead of a custom automation engine. See [AI architecture](AI_ARCHITECTURE.md) and the supporting AI design documents.
+The server-only OpenAI/Gemini gateway foundation, provider settings, run accounting, and AI usage reporting are implemented. AI Workflows includes owner-scoped sticky notes and a private reference library for automation exports; it does not execute or import uploaded files. Its n8n activity view is optional and read-only. No agent execution or live provider requests have been made. Future agent work requires an explicit phase approval; provider output remains untrusted, parsed with Zod, and sensitive writes require owner approval. Use n8n for approved long-running external workflows instead of a custom automation engine. See [AI architecture](AI_ARCHITECTURE.md) and the supporting AI design documents.

@@ -127,6 +127,16 @@ export interface Database {
         never,
         never
       >;
+      workflow_notes: Table<
+        { id: string; owner_id: string; title: string; body: string; color: "lime" | "violet" | "blue" | "pink" | "amber" | "neutral"; created_at: string; updated_at: string },
+        { owner_id: string; title: string; body?: string; color?: "lime" | "violet" | "blue" | "pink" | "amber" | "neutral"; id?: string; created_at?: string; updated_at?: string },
+        { title?: string; body?: string; color?: "lime" | "violet" | "blue" | "pink" | "amber" | "neutral"; updated_at?: string }
+      >;
+      workflow_assets: Table<
+        { id: string; owner_id: string; display_name: string; platform: "n8n" | "make" | "zapier" | "other"; description: string | null; original_filename: string; file_format: "json" | "yaml" | "yml" | "md" | "txt"; content_type: string; storage_path: string; size_bytes: number; sha256: string; created_at: string },
+        { owner_id: string; display_name: string; platform: "n8n" | "make" | "zapier" | "other"; description?: string | null; original_filename: string; file_format: "json" | "yaml" | "yml" | "md" | "txt"; content_type: string; storage_path: string; size_bytes: number; sha256: string; id?: string; created_at?: string },
+        never
+      >;
     };
     Views: Record<string, never>;
     Functions: {
