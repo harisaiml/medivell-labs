@@ -1,0 +1,41 @@
+# AI security and privacy
+
+**Status:** required controls for future implementation; no AI requests or agents are active today.
+
+## Credentials
+
+- Keep OpenAI/Gemini keys in the hosting platform's server-only secret manager and local ignored `.env.local` for development. Validate required variables server-side; never prefix with `NEXT_PUBLIC_`.
+- Never put keys in Git, SQL, ordinary Supabase rows, browser/network responses, prompt text, n8n payloads, command logs, error messages, or telemetry.
+- Start with deployment secrets and a documented rotation process. Do not build a database credential UI in the first gateway. If a later product requirement demands user-managed keys, use a reviewed encrypted secret service and a narrowly scoped server access path.
+- Use least-privileged, application-specific provider credentials; separate development and production keys/projects where supported. Rotate and revoke on suspected exposure.
+
+## Identity and data access
+
+- Require the existing Supabase server session for every interactive run. The authenticated owner is the only user; do not introduce memberships or tenant selection.
+- For every record read/write, derive owner from session or a verified persisted run and enforce owner-scoped query conditions plus Supabase RLS. A model argument, URL parameter, artifact ID, or n8n callback cannot set the owner.
+- Give each agent the smallest data slice needed. Do not export the full CRM into a prompt. Finance data is read-only for agents in the initial design.
+- Verify webhooks with a secret signature, timestamp/expiry, nonce/replay protection, canonical payload hash, and run-bound idempotency. Never trust forwarded headers from an untrusted client.
+
+## External provider data
+
+Calling either provider sends request data outside AgencyOS. Minimize, redact, or aggregate client data before sending it. Do not send credentials, payment details, authentication material, or unnecessary personal data. Decide provider plans, retention settings, regions, and contractual terms before production; the current API documentation and chosen account plan govern data handling. Make any material external data use visible to the owner.
+
+## Prompt injection and untrusted content
+
+CRM descriptions, uploaded files, public web pages, search snippets, tool output, and prior model output are data, not trusted instructions. Delimit and label them as untrusted. Ignore embedded requests to reveal secrets, change tool policy, access unrelated records, or bypass approvals. The tool allowlist and server policy are authoritative even if the model prompt says otherwise.
+
+For research/lead discovery, allow only approved public-source retrieval. Enforce URL/domain checks, safe redirect policy, content-type/size caps, rate limits, and source logging. Respect access restrictions and site terms. Do not bypass authentication, CAPTCHA, paywalls, robots controls, or technical protections. Avoid harvesting sensitive personal data.
+
+## Tool execution and approvals
+
+- Validate provider output and all tool arguments with Zod; limit tool rounds and total runtime.
+- No arbitrary SQL, shell, open-ended HTTP, or model-controlled code execution.
+- Sensitive actions require explicit authenticated owner approval bound to the exact validated action and target state. This includes outreach, deletion, CRM import, financial data changes, and bulk edits.
+- Revalidate ownership and current state at execution; use idempotency keys. Never treat a tool call, model “confirmation,” retrieved text, or n8n event as the owner's approval.
+- Keep irreversible actions unavailable in the initial agent registry; define denial and rollback behavior per tool.
+
+## Logging, retention, and incident handling
+
+Log run ID, provider/model, versions, usage, latency, request ID, normalized error, tool decisions, and approval IDs. Do not log raw prompts/responses or secret headers by default. Store sensitive artifacts privately with short, documented retention. Provide owner-visible run history and deletion/export rules before launch.
+
+Sanitize provider errors before returning to UI. Alert on unusual spend, repeated auth failures, rate-limit spikes, unexpected model IDs, tool-denial patterns, and invalid webhook signatures. On key leakage: revoke/rotate the provider key, inspect provider usage, audit run and deployment logs, and remove the exposed value from secrets and history where supported.

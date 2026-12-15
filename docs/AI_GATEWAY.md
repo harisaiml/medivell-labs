@@ -1,0 +1,91 @@
+# AI Gateway
+
+**Status:** target contract for a later approved implementation. This phase does not add SDKs or provider calls.
+
+## Contract
+
+All calls originate on the server. The gateway accepts an authenticated, validated task request, resolves a static agent policy and owner-editable model configuration, performs a budget preflight, routes to an adapter, validates the result, and records usage. Feature routes must not instantiate provider SDKs directly.
+
+Provider-neutral concepts:
+
+```ts
+type ProviderId = "openai" | "gemini";
+type AgentKey = "research" | "planning" | "lead_discovery" | "assistant";
+
+type GatewayRequest<T> = {
+  runId: string;
+  agent: AgentKey;
+  input: AgentInput;
+  outputSchema: z.ZodType<T>;
+  tools: AllowedTool[];
+  mode: "complete" | "stream";
+  signal?: AbortSignal;
+};
+
+type GatewayResult<T> = {
+  output: T;
+  provider: ProviderId;
+  model: string;
+  providerRequestId: string | null;
+  usage: NormalizedUsage;
+  continuation?: ProviderContinuation; // opaque, adapter-owned
+};
+```
+
+Types are illustrative, not a committed API. Runtime schemas and dependency direction are decided during implementation planning. Provider-specific continuation payloads remain opaque so the common contract does not discard required tool-call signatures or response state.
+
+## Provider adapters
+
+- OpenAI adapter uses the current official Node/TypeScript SDK and Responses API for text, structured output, tool calls, and server-sent-event streaming.
+- Gemini adapter uses the current official Google GenAI SDK/API. The documented Generate Content methods provide normal and streaming responses; function declarations and JSON-schema output are provider-specific request mappings.
+- Each adapter maps provider errors to a small internal taxonomy: invalid request, authentication/configuration, rate limit, quota/spend cap, timeout, transient service, refusal/safety, incomplete output, and unknown.
+- Keep adapters independent. Do not make provider A's response format or SDK objects part of feature modules.
+- Normalize text, structured values, tool-call proposals, finish state, token usage, latency, and provider request IDs. Preserve only the minimum provider-specific continuation needed to complete a tool cycle.
+- Validate every structured result with the exact feature Zod schema after provider parsing. Handle refusal, missing candidate, truncation, malformed data, and safety blocks as explicit outcomes.
+
+The initial dependency proposal is the official `openai` package and official `@google/genai` package. Confirm supported Node versions, package versions, and current API surface in the implementation PR before adding them.
+
+## Model routing and capabilities
+
+Use a static TypeScript agent registry for tools, output schemas, maximum runtime, and allowed capabilities. Store each agent's selected provider and model ID in an owner-scoped configuration row. An optional fallback must be separately enabled for that agent and task class. Model IDs are never guessed from a marketing name; configure only IDs verified in the official model catalog and in the account that owns the API key. Keep a capability snapshot/validation date with the selection and require an explicit owner choice—no default model is proposed here.
+
+At request time verify that the requested model supports the operation's required capabilities (text, JSON-schema output, functions, streaming, context/output limits). A model not matching the manifest is unavailable, not silently downgraded.
+
+## Tools and structured outputs
+
+Provider tool calls are untrusted proposals. The gateway returns them to an application-owned dispatcher that:
+
+1. Confirms the tool is in the agent's static allowlist.
+2. Parses arguments with a strict Zod schema and rejects unknown fields.
+3. Resolves the current session/run owner on the server; never accepts an owner ID from model arguments.
+4. Reads or writes through narrow domain services, not arbitrary SQL or generic CRUD.
+5. Creates an approval request for sensitive or mutating operations.
+6. Rechecks ownership and current business state when an approved action executes.
+7. Applies an idempotency key and records the result to prevent duplicate effects.
+
+Limit tool rounds, total tokens, elapsed time, output bytes, and total provider calls. Disable parallel tool calls initially; add concurrency only after each tool's idempotency and approval semantics are proven.
+
+## Streaming
+
+Expose streaming through an authenticated server endpoint as an application-owned SSE event protocol, not provider event passthrough. Normalize `text.delta`, `status`, `tool.proposed`, `usage.final`, `completed`, and sanitized `error` events. Do not stream a privileged write or treat partial structured output as valid. Abort provider work when a client disconnects when the provider SDK supports cancellation. Record final usage only when the provider returns it; mark missing values as estimated.
+
+## Timeouts, retries, and fallback
+
+- Set explicit per-agent wall-clock, connection, and provider response limits; propagate `AbortSignal`.
+- Retry only bounded transient failures (for example rate-limit or service-capacity errors), with exponential backoff, jitter, and provider retry-after guidance. Do not retry invalid input, auth failures, quota/spend exhaustion, safety blocks, or refusals.
+- Choose one retry layer. If an SDK retries internally, configure the gateway's attempt budget to avoid multiplicative retries.
+- Do not automatically retry a tool action. Tool writes require idempotency and state revalidation.
+- Allow provider fallback only before any tool has executed and only when the task is safe to re-run under the second provider. Never replay a side effect to a second provider. Do not switch providers after sending any stream content to the owner.
+- Keep errors returned to UI generic and actionable. Internal logs keep a normalized code and provider request ID, not API keys or raw prompts.
+
+## Usage, cost estimates, and spending controls
+
+Normalize prompt/input, output, cached, reasoning/thinking, and provider tool token counts when available. Store integer token counts and provider identifiers. Estimate provider spend using a versioned price snapshot (USD rates, effective date, source URL, model ID, input/output/cache/tool categories). Treat the result as an estimate; reconcile against provider billing separately. Do not convert this provider cost to client billing currencies without an explicit exchange rate.
+
+Before calling a provider, reserve the configured per-agent, per-run, and owner daily/monthly budget in one concurrency-safe database transaction. Stop before the provider request if the reservation would exceed a limit. On completion, settle the reservation using reported usage; if usage is unavailable, settle conservatively against the approved cap and label it estimated. Record retries as separate attempts but charge/settle each actual provider response once using a unique provider request/idempotency key.
+
+Expose owner-only usage views by date, agent, provider, model, tokens, estimated USD, failures, and budget. No unbounded or mixed-currency aggregate.
+
+## Model catalog snapshot (not defaults)
+
+On 2026-12-15, the official OpenAI model page listed `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, and `gpt-6-luna`. The official Gemini model page listed `gemini-4-carbon`, `gemini-4-neon`, and `gemini-4-hydrogen`. These IDs are examples from documentation, not configured AgencyOS defaults and not proof of key-level access. Recheck model names, endpoint compatibility, supported capabilities, availability, billing, and current provider terms immediately before configuring or deploying a default.
