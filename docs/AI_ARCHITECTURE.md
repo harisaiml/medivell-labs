@@ -34,7 +34,7 @@ flowchart LR
   L[n8n for approved long-running jobs] --> W
 ```
 
-The diagram describes a target design. The existing `/automations` and `/settings` routes are placeholders; n8n and AI infrastructure have not been connected.
+The diagram describes a target design. The `/automations` route remains a placeholder. `/settings` contains owner-only AI provider/model configuration and budget controls; n8n and agent features have not been connected.
 
 ## Responsibilities
 

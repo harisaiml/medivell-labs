@@ -10,8 +10,28 @@ const requestSchema = z.object({
   idempotencyKey: z.string().min(1).max(160),
   system: z.string().min(1).max(12000),
   input: z.string().min(1).max(200000),
-  pricing: pricingSchema,
 }).strict();
+
+type AiRun = NonNullable<Awaited<ReturnType<typeof loadRun>>["run"]>;
+
+function pricingFromRun(run: AiRun) {
+  return pricingSchema.parse({
+    model: run.model_id,
+    inputMicrosPerMillion: run.pricing_input_micros_per_million,
+    cachedInputMicrosPerMillion: run.pricing_cached_input_micros_per_million ?? undefined,
+    outputMicrosPerMillion: run.pricing_output_micros_per_million,
+    effectiveOn: run.pricing_effective_on,
+    sourceUrl: run.pricing_source_url,
+  });
+}
+
+async function loadRun(supabase: Awaited<ReturnType<typeof createClient>>, agent: AiAgentKey, idempotencyKey: string) {
+  const { data, error } = await supabase.rpc("start_ai_run", {
+    p_agent_key: agent,
+    p_idempotency_key: idempotencyKey,
+  });
+  return { run: data?.[0] ?? null, error };
+}
 
 export async function runConfigured<T>(request: z.infer<typeof requestSchema> & { outputSchema: z.ZodType<T>; signal?: AbortSignal }) {
   const { signal, ...input } = request;
@@ -20,16 +40,11 @@ export async function runConfigured<T>(request: z.infer<typeof requestSchema> & 
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) throw new AiGatewayError("configuration", "An authenticated owner session is required.");
 
-  const { data: runRows, error: runError } = await supabase.rpc("start_ai_run", {
-    p_agent_key: parsed.agent as AiAgentKey,
-    p_idempotency_key: parsed.idempotencyKey,
-  });
-  const run = runRows?.[0];
+  const { run, error: runError } = await loadRun(supabase, parsed.agent as AiAgentKey, parsed.idempotencyKey);
   if (runError || !run) throw new AiGatewayError("configuration", "Enable and configure this AI task before running it.");
-  if (parsed.pricing.model !== run.model_id) {
-    await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "configuration" });
-    throw new AiGatewayError("configuration", "Pricing must match the configured model.");
-  }
+  let pricing: AiPrice;
+  try { pricing = pricingFromRun(run); }
+  catch { await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "configuration" }); throw new AiGatewayError("configuration", "Save valid model pricing before running this task."); }
   if (parsed.system.length + parsed.input.length > run.max_input_tokens * 4) {
     await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "invalid_request" });
     throw new AiGatewayError("invalid_request", "The task input exceeds the configured size limit.");
@@ -58,7 +73,7 @@ export async function runConfigured<T>(request: z.infer<typeof requestSchema> & 
     });
     const costMicros = result.usage.inputTokens === null && result.usage.outputTokens === null
       ? run.max_run_cost_usd * 1_000_000
-      : estimateCostMicros(result.usage, parsed.pricing as AiPrice);
+      : estimateCostMicros(result.usage, pricing);
     const { error: settleError } = await supabase.rpc("settle_ai_budget", {
       p_reservation_id: reservationId,
       p_provider: result.provider,
@@ -70,7 +85,7 @@ export async function runConfigured<T>(request: z.infer<typeof requestSchema> & 
       p_cached_input_tokens: result.usage.cachedInputTokens,
       p_reasoning_tokens: result.usage.reasoningTokens,
       p_cost_usd: Math.min(costMicros / 1_000_000, run.max_run_cost_usd),
-      p_pricing_snapshot: { ...parsed.pricing, version: 1 },
+      p_pricing_snapshot: { ...pricing, version: 1 },
       p_cost_is_estimate: true,
     });
     if (settleError) throw new AiGatewayError("provider", "The result was generated but usage could not be recorded.");
@@ -98,16 +113,11 @@ export async function* runConfiguredStream(request: z.infer<typeof requestSchema
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) throw new AiGatewayError("configuration", "An authenticated owner session is required.");
 
-  const { data: runRows, error: runError } = await supabase.rpc("start_ai_run", {
-    p_agent_key: parsed.agent as AiAgentKey,
-    p_idempotency_key: parsed.idempotencyKey,
-  });
-  const run = runRows?.[0];
+  const { run, error: runError } = await loadRun(supabase, parsed.agent as AiAgentKey, parsed.idempotencyKey);
   if (runError || !run) throw new AiGatewayError("configuration", "Enable and configure this AI task before running it.");
-  if (parsed.pricing.model !== run.model_id) {
-    await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "configuration" });
-    throw new AiGatewayError("configuration", "Pricing must match the configured model.");
-  }
+  let pricing: AiPrice;
+  try { pricing = pricingFromRun(run); }
+  catch { await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "configuration" }); throw new AiGatewayError("configuration", "Save valid model pricing before running this task."); }
   if (parsed.system.length + parsed.input.length > run.max_input_tokens * 4) {
     await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "invalid_request" });
     throw new AiGatewayError("invalid_request", "The task input exceeds the configured size limit.");
@@ -145,7 +155,7 @@ export async function* runConfiguredStream(request: z.infer<typeof requestSchema
       if (event.type === "completed") completed = true;
     }
     if (!completed) throw new AiGatewayError("incomplete", "The AI stream ended before completion.");
-    const costMicros = finalUsage ? estimateCostMicros(finalUsage, parsed.pricing as AiPrice) : run.max_run_cost_usd * 1_000_000;
+    const costMicros = finalUsage ? estimateCostMicros(finalUsage, pricing) : run.max_run_cost_usd * 1_000_000;
     const { error: settleError } = await supabase.rpc("settle_ai_budget", {
       p_reservation_id: reservationId,
       p_provider: run.provider,
@@ -157,7 +167,7 @@ export async function* runConfiguredStream(request: z.infer<typeof requestSchema
       p_cached_input_tokens: finalUsage?.cachedInputTokens ?? null,
       p_reasoning_tokens: finalUsage?.reasoningTokens ?? null,
       p_cost_usd: finalUsage ? costMicros / 1_000_000 : run.max_run_cost_usd,
-      p_pricing_snapshot: { ...parsed.pricing, version: 1 },
+      p_pricing_snapshot: { ...pricing, version: 1 },
       p_cost_is_estimate: true,
     });
     if (settleError) throw new AiGatewayError("provider", "The stream completed but usage could not be recorded.");

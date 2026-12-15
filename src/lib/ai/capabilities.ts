@@ -1,6 +1,6 @@
 import { AiGatewayError, type AiCapability, type AiProviderId } from "./types";
 
-const catalog: Record<AiProviderId, Record<string, readonly AiCapability[]>> = {
+export const aiModelCatalog: Record<AiProviderId, Record<string, readonly AiCapability[]>> = {
   openai: {
     "gpt-6.3-astra": ["text", "structured_output", "tools", "streaming"],
     "gpt-6.2-sol": ["text", "structured_output", "tools", "streaming"],
@@ -15,7 +15,17 @@ const catalog: Record<AiProviderId, Record<string, readonly AiCapability[]>> = {
 };
 
 export function assertModelCapability(provider: AiProviderId, model: string, capability: AiCapability) {
-  if (!catalog[provider][model]?.includes(capability)) {
+  if (!aiModelCatalog[provider][model]?.includes(capability)) {
     throw new AiGatewayError("configuration", "The configured model is not verified for this operation.");
   }
+}
+
+export function getAvailableModels(provider: AiProviderId) {
+  return Object.entries(aiModelCatalog[provider]).map(([id, capabilities]) => ({ id, capabilities }));
+}
+
+export function capabilitySource(provider: AiProviderId) {
+  return provider === "openai"
+    ? "https://platform.openai.com/docs/models"
+    : "https://ai.google.dev/gemini-api/docs/models";
 }

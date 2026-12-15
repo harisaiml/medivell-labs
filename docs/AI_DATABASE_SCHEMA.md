@@ -1,6 +1,6 @@
 # Proposed AI database schema
 
-**Status:** gateway foundation implemented and applied. `ai_agent_configs`, `ai_owner_budgets`, `ai_agent_runs`, `ai_usage_events`, and `ai_budget_reservations` are in `20261215044852_ai_gateway.sql`. Approval requests, artifacts, events, and memories remain design only.
+**Status:** gateway foundation and owner AI settings are implemented and applied. The gateway tables are in `20261215044852_ai_gateway.sql`; provider pricing fields and the configuration-returning `start_ai_run` function are in the AI provider settings migration. Approval requests, artifacts, events, and memories remain design only.
 
 ## Design rules
 

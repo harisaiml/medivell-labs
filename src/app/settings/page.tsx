@@ -1,2 +1,8 @@
-import { renderModulePage } from "@/features/workspace/module-page";
-export default function Page() { return renderModulePage("settings"); }
+import { ProtectedWorkspace } from "@/components/workspace/protected-workspace";
+import { AiSettings } from "@/features/settings/components/ai-settings";
+import { loadAiSettings } from "@/features/settings/queries";
+
+export default async function Page() {
+  const settings = await loadAiSettings();
+  return <ProtectedWorkspace><AiSettings {...settings} /></ProtectedWorkspace>;
+}
