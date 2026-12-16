@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261215000000_finance.sql"), "utf8");
+const queries = readFileSync(resolve(process.cwd(), "src/features/finance/queries.ts"), "utf8");
 const tables = ["invoices", "invoice_items", "payments", "expenses"];
 
 describe("finance security migration", () => {
@@ -27,5 +28,12 @@ describe("finance security migration", () => {
     expect(migration).toMatch(/grant execute on function public\.record_invoice_payment[\s\S]+to authenticated/i);
     expect(migration).not.toMatch(/grant\s+delete\s+on\s+public\./i);
     expect(migration).not.toMatch(/security\s+definer[\s\S]{0,120}set search_path\s*=\s*public/i);
+  });
+  it("paginates only invoice items and payments owned by the session user for displayed invoices", () => {
+    expect(queries).toMatch(/\.eq\("owner_id", user\.id\)[\s\S]*?\.limit\(200\)/);
+    expect(queries.match(/\.eq\("owner_id", ownerId\)\s*\.in\("invoice_id", ids\)/g)).toHaveLength(2);
+    expect(queries).toMatch(/select\("\*", \{ count: "exact" \}\)/);
+    expect(queries).toMatch(/readAllPages<Item>/);
+    expect(queries).toMatch(/readAllPages<Payment>/);
   });
 });
