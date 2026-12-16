@@ -1,6 +1,6 @@
 # AI Gateway
 
-**Status:** gateway foundation, owner provider settings, and owner-only AI usage reporting are implemented; their Supabase migrations are applied and RLS verified. No agent executors or public AI endpoint are included.
+**Status:** gateway foundation and the manually invoked, read-only Personal Assistant are implemented. The assistant uses owner-provided text only, has no domain tools, and sends data to the configured provider only after explicit owner submission. There is no public AI endpoint or background agent runner.
 
 ## Contract
 
@@ -48,6 +48,8 @@ The gateway pins the official `openai` 7.74.1 package and `@google/genai` 3.9.0 
 Use `runConfigured` for structured results and `runConfiguredStream` for text streams. Both require the authenticated owner session, an enabled database configuration, a matching verified model capability, saved pricing rates with effective date and HTTPS source, and a run idempotency key. The pricing snapshot comes from the owner configuration returned by `start_ai_run`; callers cannot supply or override rates. The gateway starts a run and reserves the configured maximum cost before contacting a provider, then settles reported usage (or the reserved cap if streaming usage is unavailable). Partial/cancelled streams release unspent reservations. Provider retries are bounded to one retry for normalized transient completion errors; streams are not retried after output begins. Provider fallback is disabled.
 
 The gateway phase creates only provider-call primitives and run accounting. The owner-only `/analytics` view reports bounded usage, reservations, and run metadata; it does not expose prompts or outputs. No agent prompts, tools, agent UI, or public HTTP endpoint are included. The fixed agent-key values in the schema are reserved configuration slots and do not mean those agents are implemented.
+
+`/assistant` is the first approved feature to invoke the gateway. The owner must acknowledge the provider data notice for each request. The request uses only the validated question and optional context entered on that page; it does not query CRM, client, project, or finance data. Responses are shown in the active session and are not persisted unless the owner chooses to save a private Markdown artifact. A short server-side rate limit and the gateway's idempotency key prevent rapid duplicate provider runs.
 
 ## Model routing and capabilities
 

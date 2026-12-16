@@ -5,6 +5,7 @@ export const modules = [
   { href: "/projects", label: "Projects", icon: "▦" },
   { href: "/finance", label: "Finance", icon: "＄" },
   { href: "/automations", label: "AI Workflows", icon: "✳" },
+  { href: "/assistant", label: "Assistant", icon: "✧" },
   { href: "/analytics", label: "Analytics", icon: "⌁" },
   { href: "/settings", label: "Settings", icon: "⚙" },
 ] as const;
