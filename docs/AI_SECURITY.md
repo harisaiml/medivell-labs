@@ -40,3 +40,10 @@ For research/lead discovery, allow only approved public-source retrieval. Enforc
 Log run ID, provider/model, versions, usage, latency, request ID, normalized error, tool decisions, and approval IDs. Do not log raw prompts/responses or secret headers by default. Store sensitive artifacts privately with short, documented retention. Provide owner-visible run history and deletion/export rules before launch.
 
 Sanitize provider errors before returning to UI. Alert on unusual spend, repeated auth failures, rate-limit spikes, unexpected model IDs, tool-denial patterns, and invalid webhook signatures. On key leakage: revoke/rotate the provider key, inspect provider usage, audit run and deployment logs, and remove the exposed value from secrets and history where supported.
+# AI safety foundation
+
+The initial safety foundation provides versioned Zod input contracts for the four fixed AI slots and a deny-by-default tool policy. Static tool names are policy identifiers only; there are no executable tools registered and no agent runner is enabled.
+
+AI review data is owner-scoped. Approval decisions are one-time and time-limited, and record only a decision; approval does not execute the proposed action. Artifacts are limited to JSON, Markdown, or plain text in a private Storage bucket, with a 2 MiB limit. Handoff callbacks use a short-lived, one-use token whose hash is stored in the database. A valid callback can record only a bounded receipt event. It cannot choose an owner or run, modify business data, or change AI run status.
+
+No model requests or external n8n workflows are executed by this foundation. The server-only handoff preparer can create a five-minute callback token and a signed envelope for a later workflow integration; it does not send the envelope. A receiver verifies HMAC-SHA256 over `timestamp.nonce.raw-body` and should enforce a freshness window and nonce replay protection. The callback endpoint accepts only a 256-bit one-use token plus one of three bounded receipt values. Provider access remains behind the server-only AI gateway and agent execution requires a separate approval.

@@ -12,6 +12,7 @@ type PaymentMethod = "bank_transfer" | "cash" | "card" | "other";
 type ExpenseCategory = "software" | "contractor" | "marketing" | "operations" | "travel" | "other";
 type AiAgentKey = "research" | "planning" | "lead_discovery" | "assistant";
 type AiProvider = "openai" | "gemini";
+type AiApprovalStatus = "pending" | "approved" | "denied" | "expired";
 type LeadFields = {
   company_name: string; website: string | null; linkedin_url: string | null; instagram_url: string | null;
   other_social_url: string | null; country: string | null; location: string | null; industry: string | null;
@@ -127,6 +128,21 @@ export interface Database {
         never,
         never
       >;
+      ai_run_events: Table<
+        { id: string; owner_id: string; run_id: string; event_type: "approval_requested" | "approval_decided" | "artifact_created" | "artifact_deleted" | "handoff_issued" | "handoff_receipt"; metadata: Json; created_at: string },
+        never,
+        never
+      >;
+      ai_approval_requests: Table<
+        { id: string; owner_id: string; run_id: string; action_key: string; arguments_sha256: string; target_ids: Json; preview: string; status: AiApprovalStatus; expires_at: string; decided_at: string | null; created_at: string },
+        { owner_id: string; run_id: string; action_key: string; arguments_sha256: string; target_ids?: Json; preview: string; expires_at?: string; id?: string; created_at?: string },
+        never
+      >;
+      ai_artifacts: Table<
+        { id: string; owner_id: string; run_id: string; storage_path: string; file_name: string; media_type: "text/plain" | "text/markdown" | "application/json"; size_bytes: number; sha256: string; created_at: string },
+        { owner_id: string; run_id: string; storage_path: string; file_name: string; media_type: "text/plain" | "text/markdown" | "application/json"; size_bytes: number; sha256: string; id?: string; created_at?: string },
+        never
+      >;
       workflow_notes: Table<
         { id: string; owner_id: string; title: string; body: string; color: "lime" | "violet" | "blue" | "pink" | "amber" | "neutral"; created_at: string; updated_at: string },
         { owner_id: string; title: string; body?: string; color?: "lime" | "violet" | "blue" | "pink" | "amber" | "neutral"; id?: string; created_at?: string; updated_at?: string },
@@ -168,6 +184,9 @@ export interface Database {
       };
       release_ai_budget: { Args: { p_reservation_id: string }; Returns: undefined };
       finish_ai_run: { Args: { p_run_id: string; p_status: "succeeded" | "failed" | "cancelled"; p_summary?: string | null; p_error_code?: string | null }; Returns: undefined };
+      decide_ai_approval: { Args: { p_approval_id: string; p_approve: boolean }; Returns: AiApprovalStatus };
+      issue_ai_handoff_callback: { Args: { p_run_id: string; p_token_hash: string; p_expires_at: string }; Returns: undefined };
+      receive_ai_handoff_callback: { Args: { p_token: string; p_receipt: "accepted" | "rejected" | "failed" }; Returns: boolean };
       get_executive_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: Record<string, never>;

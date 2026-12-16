@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { agentRegistry, validateAgentInput } from "./agent-registry";
+import { evaluateToolPolicy } from "./tool-policy";
+
+describe("fixed AI agent registry", () => {
+  it("defines only the four fixed slots and has no executable tools registered", () => {
+    expect(Object.keys(agentRegistry).sort()).toEqual(["assistant", "lead_discovery", "planning", "research"]);
+    expect(Object.values(agentRegistry).every((agent) => agent.version === 1 && agent.toolKeys.length === 0)).toBe(true);
+  });
+
+  it("validates version 1 inputs strictly", () => {
+    expect(validateAgentInput("research", { question: "Summarize", sourceIds: [] }).success).toBe(true);
+    expect(validateAgentInput("research", { question: "", admin: true }).success).toBe(false);
+  });
+
+  it("denies unknown agents, unknown tools, and all tools absent from the registry", () => {
+    expect(evaluateToolPolicy({ agentKey: "custom", toolKey: "crm.lead.read", isMutation: false, ownerApproved: true }).reason).toBe("unknown_agent");
+    expect(evaluateToolPolicy({ agentKey: "assistant", toolKey: "shell.exec", isMutation: false, ownerApproved: true }).reason).toBe("unknown_tool");
+    expect(evaluateToolPolicy({ agentKey: "assistant", toolKey: "crm.lead.read", isMutation: false, ownerApproved: true }).reason).toBe("tool_not_registered");
+  });
+
+  it("requires owner approval for mutation requests", () => {
+    expect(evaluateToolPolicy({ agentKey: "assistant", toolKey: "business.write", isMutation: true, ownerApproved: false }).reason).toBe("owner_approval_required");
+    expect(evaluateToolPolicy({ agentKey: "assistant", toolKey: "business.write", isMutation: true, ownerApproved: true }).reason).toBe("tool_not_registered");
+  });
+});
