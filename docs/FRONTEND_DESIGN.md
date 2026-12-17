@@ -23,4 +23,4 @@ Use one restrained dark-to-red gradient on the dashboard hero and the sign-in br
 
 ## Interaction and accessibility
 
-Navigation indicates its current route with both a visible style and `aria-current="page"`. Focus remains visible, controls retain their labels and form semantics, and reduced-motion preferences are respected. At tablet widths, navigation condenses to icons with accessible names; at narrow widths, labeled links remain horizontally available.
+Navigation indicates its current route with both a visible style and `aria-current="page"`. Buttons give short hover and pressed feedback on capable devices; disabled controls stay still. Focus remains visible, controls retain their labels and form semantics, and reduced-motion preferences are respected. At tablet widths, navigation condenses to icons with accessible names; at narrow widths, labeled links remain horizontally available.
