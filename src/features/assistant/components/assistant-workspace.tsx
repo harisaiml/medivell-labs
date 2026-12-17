@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { runAssistantAction, saveAssistantArtifactAction } from "../actions";
+import { runAssistantAction, previewAssistantAction, saveAssistantArtifactAction } from "../actions";
 
 type LeadOption = { id: string; company_name: string; industry: string | null; status: string };
 type ProjectOption = { id: string; name: string; status: string };
@@ -20,7 +20,8 @@ function SaveAnswer({ runId, answer }: { runId: string; answer: string }) {
 }
 
 export function AssistantWorkspace({ initialIdempotencyKey, leadOptions, leadOptionsError, projectOptions, projectOptionsError }: { initialIdempotencyKey: string; leadOptions: LeadOption[]; leadOptionsError: string | null; projectOptions: ProjectOption[]; projectOptionsError: string | null }) {
-  const [state, action, pending] = useActionState(runAssistantAction, { answer: null, runId: null, error: null, idempotencyKey: initialIdempotencyKey });
+  const [previewState, previewAction, previewPending] = useActionState(previewAssistantAction, { preview: null, error: null });
+  const [runState, runAction, runPending] = useActionState(runAssistantAction, { answer: null, runId: null, error: null, idempotencyKey: initialIdempotencyKey });
   const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
   const [leadSearch, setLeadSearch] = useState("");
   const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
@@ -36,10 +37,11 @@ export function AssistantWorkspace({ initialIdempotencyKey, leadOptions, leadOpt
   }
 
   return <section className="assistant-workspace" aria-labelledby="assistant-title">
-    <header className="crm-page-heading"><div><p className="crm-eyebrow">MEDIVELL LABS · AI WORKSPACE</p><h1 id="assistant-title">Personal assistant</h1><p className="crm-subheading">Ask a question with your own context and optionally selected CRM leads.</p></div></header>
-    <div className="assistant-provider-notice" role="note"><strong>Provider data notice</strong><p>When you run this request, your question, supplied context, and any selected leads’ company name, website, industry, country, lead source, requested services, and status are sent to your configured AI provider. For selected projects, only anonymized labels, status, start date, and due date are sent. Project names/IDs, client identity, descriptions, task and milestone details, contact details, notes, activities, and deals are excluded. Do not include credentials, payment details, or sensitive client data.</p></div>
-    <form action={action} className="assistant-form">
-      <input type="hidden" name="idempotencyKey" value={state.idempotencyKey} />
+    <header className="crm-page-heading"><div><p className="crm-eyebrow">MEDIVELL LABS · AI WORKSPACE</p><h1 id="assistant-title">Personal assistant</h1><p className="crm-subheading">Prepare a request, review exactly what will be sent, then confirm before it leaves AgencyOS.</p></div></header>
+    <div className="assistant-provider-notice" role="note"><strong>Provider data notice</strong><p>Only after your final confirmation, your question, supplied context, selected leads’ allowlisted CRM fields, and anonymized status/date data for selected projects are sent to the displayed provider/model. Project names and IDs, client identity, descriptions, tasks and milestone details, contact details, notes, activities, and deals are excluded. Do not include credentials or payment details.</p></div>
+
+    {!previewState.preview && <form action={previewAction} className="assistant-form">
+      <input type="hidden" name="idempotencyKey" value={runState.idempotencyKey} />
       <label htmlFor="assistant-question">Question</label><textarea id="assistant-question" name="question" rows={4} maxLength={4000} required placeholder="What would you like help thinking through?" />
       <label htmlFor="assistant-context">Context <span>(optional, up to 8,000 characters)</span></label><textarea id="assistant-context" name="context" rows={6} maxLength={8000} placeholder="Add only the details needed to answer." />
       <fieldset className="assistant-lead-picker"><legend>CRM leads <span>(optional · up to 10)</span></legend>
@@ -60,10 +62,32 @@ export function AssistantWorkspace({ initialIdempotencyKey, leadOptions, leadOpt
           {!filteredProjects.length && <p className="assistant-save-help">No projects match this search.</p>}
         </div>}
       </fieldset>
-      <label className="assistant-consent"><input type="checkbox" name="providerNotice" value="true" required /><span>I understand my question, context, selected CRM fields, and anonymized selected-project status/date data will be sent to my configured AI provider when I run it.</span></label>
-      {state.error && <p role="alert" className="assistant-error">{state.error}</p>}
-      <button className="crm-button primary" type="submit" disabled={pending}>{pending ? "Thinking…" : "Run assistant"}</button>
-    </form>
-    {state.answer && state.runId && <section className="assistant-answer client-panel" aria-labelledby="assistant-answer-title"><div className="client-panel-heading"><div><p className="client-eyebrow">RESPONSE</p><h2 id="assistant-answer-title">Assistant answer</h2></div></div><p className="assistant-answer-text">{state.answer}</p><SaveAnswer runId={state.runId} answer={state.answer} /></section>}
+      <label className="assistant-consent"><input type="checkbox" name="providerNotice" value="true" required /><span>I understand that after I review and confirm, the described request data will be sent to the displayed provider/model.</span></label>
+      {previewState.error && <p role="alert" className="assistant-error">{previewState.error}</p>}
+      <button className="crm-button primary" type="submit" disabled={previewPending}>{previewPending ? "Preparing preview…" : "Review data to be sent"}</button>
+    </form>}
+
+    {previewState.preview && <section className="assistant-preview client-panel" aria-labelledby="assistant-preview-title">
+      <div className="client-panel-heading"><div><p className="client-eyebrow">NO PROVIDER CALL YET</p><h2 id="assistant-preview-title">Review exact request</h2></div><span>{previewState.preview.provider} · {previewState.preview.model}</span></div>
+      <p className="assistant-save-help">Review both parts of the request. They are shown as escaped text and will be sent only after you confirm.</p>
+      <h3 className="assistant-preview-label">Fixed assistant instructions</h3>
+      <pre className="assistant-payload-preview">{previewState.preview.system}</pre>
+      <h3 className="assistant-preview-label">Exact JSON input</h3>
+      <pre className="assistant-payload-preview">{previewState.preview.input}</pre>
+      <form action={runAction} className="assistant-confirm-form">
+        <input type="hidden" name="question" value={previewState.preview.question} />
+        <input type="hidden" name="context" value={previewState.preview.context} />
+        <input type="hidden" name="idempotencyKey" value={previewState.preview.idempotencyKey} />
+        <input type="hidden" name="providerNotice" value="true" />
+        <input type="hidden" name="reviewDigest" value={previewState.preview.digest} />
+        {previewState.preview.leadIds.map((id) => <input key={id} type="hidden" name="leadIds" value={id} />)}
+        {previewState.preview.projectIds.map((id) => <input key={id} type="hidden" name="projectIds" value={id} />)}
+        <label className="assistant-consent"><input type="checkbox" name="reviewConfirmed" value="true" required /><span>I reviewed this exact payload and want to send it now.</span></label>
+        {runState.error && <p role="alert" className="assistant-error">{runState.error}</p>}
+        <div className="assistant-preview-actions"><button className="crm-button primary" type="submit" disabled={runPending}>{runPending ? "Sending…" : "Confirm and run"}</button><a className="crm-button" href="/assistant">Edit request</a></div>
+      </form>
+    </section>}
+
+    {runState.answer && runState.runId && <section className="assistant-answer client-panel" aria-labelledby="assistant-answer-title"><div className="client-panel-heading"><div><p className="client-eyebrow">RESPONSE</p><h2 id="assistant-answer-title">Assistant answer</h2></div></div><p className="assistant-answer-text">{runState.answer}</p><SaveAnswer runId={runState.runId} answer={runState.answer} /></section>}
   </section>;
 }

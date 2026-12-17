@@ -6,11 +6,16 @@ import { AiGatewayError, runConfigured } from "@/lib/ai";
 import { createAiArtifact } from "@/lib/ai/artifacts";
 import { createClient } from "@/lib/supabase/server";
 import { assistantOutputSchema, assistantSystemPrompt, parseAssistantRequest } from "./contract";
-import { assistantLeadRecordSchema, assistantProjectRecordSchema, buildAssistantContext } from "./lead-context";
+import { prepareAssistantPayload } from "./server-payload";
+import { matchesAssistantPayloadReview } from "./payload-review";
 import { z } from "zod";
+
 const saveSchema = z.object({ runId: z.string().uuid(), answer: z.string().trim().min(1).max(12000) }).strict();
+const confirmationSchema = z.object({ reviewDigest: z.string().regex(/^[a-f0-9]{64}$/), reviewConfirmed: z.literal("true") }).strict();
 
 export type AssistantActionState = { answer: string | null; runId: string | null; error: string | null; idempotencyKey: string };
+export type AssistantPreviewState = { preview: Awaited<ReturnType<typeof prepareAssistantPayload>>["data"]; error: string | null };
+
 function initialAssistantActionState(idempotencyKey: string): AssistantActionState {
   return { answer: null, runId: null, error: null, idempotencyKey };
 }
@@ -20,57 +25,48 @@ function field(formData: FormData, name: string) {
   return typeof value === "string" ? value : "";
 }
 
+function parseFormRequest(formData: FormData) {
+  return parseAssistantRequest({
+    question: field(formData, "question"), context: field(formData, "context"),
+    leadIds: formData.getAll("leadIds"), projectIds: formData.getAll("projectIds"),
+    providerNotice: field(formData, "providerNotice"), idempotencyKey: field(formData, "idempotencyKey"),
+  });
+}
+
 function gatewayError(error: unknown) {
   if (!(error instanceof AiGatewayError)) return "The assistant could not complete this request. Check AI settings and try again.";
   if (error.code === "quota") return "This request exceeds a configured AI spend limit.";
+  if (error.message.includes("changed after review")) return "AI settings changed after review. Review the request again before running it.";
   if (error.code === "configuration") return "Enable a verified assistant model and save its pricing in AI settings first.";
   if (error.code === "invalid_request") return "The request is too large. Shorten the question or context and try again.";
   return "The assistant could not complete this request. Check AI settings and try again.";
 }
 
+export async function previewAssistantAction(_previous: AssistantPreviewState, formData: FormData): Promise<AssistantPreviewState> {
+  const parsed = parseFormRequest(formData);
+  if (!parsed.success) return { preview: null, error: "Enter a question and acknowledge the provider data notice." };
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return { preview: null, error: "Sign in to review this request." };
+  const prepared = await prepareAssistantPayload(supabase, user.id, parsed.data);
+  if (prepared.error || !prepared.data) return { preview: null, error: prepared.error ?? "Could not prepare this request for review." };
+  return { preview: prepared.data, error: null };
+}
+
 export async function runAssistantAction(_previous: AssistantActionState, formData: FormData): Promise<AssistantActionState> {
   const nextKey = randomUUID();
-  const parsed = parseAssistantRequest({
-    question: field(formData, "question"), context: field(formData, "context"), leadIds: formData.getAll("leadIds"), projectIds: formData.getAll("projectIds"),
-    providerNotice: field(formData, "providerNotice"), idempotencyKey: field(formData, "idempotencyKey"),
-  });
-  if (!parsed.success) return { ...initialAssistantActionState(nextKey), error: "Enter a question and acknowledge the provider data notice." };
+  const parsed = parseFormRequest(formData);
+  if (!parsed.success) return { ...initialAssistantActionState(nextKey), error: "The reviewed request is invalid. Review it again before running." };
+  const confirmation = confirmationSchema.safeParse({ reviewDigest: field(formData, "reviewDigest"), reviewConfirmed: field(formData, "reviewConfirmed") });
+  if (!confirmation.success) return { ...initialAssistantActionState(nextKey), error: "Review and confirm the exact provider payload before running it." };
 
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return { ...initialAssistantActionState(nextKey), error: "Sign in to use the assistant.", answer: null, runId: null };
-
-  let context = parsed.data.context;
-  let safeLeads: z.infer<typeof assistantLeadRecordSchema>[] = [];
-  if (parsed.data.leadIds.length) {
-    const { data: leads, error: leadsError } = await supabase.from("leads")
-      .select("company_name, website, industry, country, lead_source, services_required, status")
-      .eq("owner_id", user.id).is("deleted_at", null).in("id", parsed.data.leadIds);
-    if (leadsError || !leads || leads.length !== parsed.data.leadIds.length) {
-      return { ...initialAssistantActionState(nextKey), error: "One or more selected leads could not be loaded for your account." };
-    }
-    const parsedLeads = z.array(assistantLeadRecordSchema).safeParse(leads);
-    if (!parsedLeads.success) return { ...initialAssistantActionState(nextKey), error: "The selected CRM records could not be prepared safely." };
-    safeLeads = parsedLeads.data;
-  }
-  let safeProjects: z.infer<typeof assistantProjectRecordSchema>[] = [];
-  if (parsed.data.projectIds.length) {
-    const { data: projects, error: projectsError } = await supabase.from("projects")
-      .select("id, status, starts_on, due_on")
-      .eq("owner_id", user.id).in("id", parsed.data.projectIds);
-    if (projectsError || !projects || projects.length !== parsed.data.projectIds.length) {
-      return { ...initialAssistantActionState(nextKey), error: "One or more selected projects could not be loaded for your account." };
-    }
-    const parsedProjects = z.array(assistantProjectRecordSchema).safeParse(projects);
-    if (!parsedProjects.success) return { ...initialAssistantActionState(nextKey), error: "The selected projects could not be prepared safely." };
-    const projectsById = new Map(parsedProjects.data.map((project) => [project.id, project]));
-    safeProjects = parsed.data.projectIds.map((id) => projectsById.get(id)).filter((project): project is z.infer<typeof assistantProjectRecordSchema> => Boolean(project));
-    if (safeProjects.length !== parsed.data.projectIds.length) return { ...initialAssistantActionState(nextKey), error: "One or more selected projects could not be loaded for your account." };
-  }
-  if (safeLeads.length || safeProjects.length) {
-    const boundedContext = buildAssistantContext(parsed.data.context, safeLeads, safeProjects);
-    if (!boundedContext) return { ...initialAssistantActionState(nextKey), error: "The combined context is too large. Select fewer records or shorten the context." };
-    context = boundedContext;
+  if (authError || !user) return { ...initialAssistantActionState(nextKey), error: "Sign in to use the assistant." };
+  const prepared = await prepareAssistantPayload(supabase, user.id, parsed.data);
+  if (prepared.error || !prepared.data) return { ...initialAssistantActionState(nextKey), error: prepared.error ?? "Could not validate the reviewed payload." };
+  if (!matchesAssistantPayloadReview(confirmation.data.reviewDigest, prepared.data.digest)) {
+    return { ...initialAssistantActionState(nextKey), error: "The selected data or assistant configuration changed after review. Review the request again." };
   }
 
   const recentSince = new Date(Date.now() - 30_000).toISOString();
@@ -83,8 +79,10 @@ export async function runAssistantAction(_previous: AssistantActionState, formDa
       agent: "assistant",
       idempotencyKey: parsed.data.idempotencyKey,
       system: assistantSystemPrompt,
-      input: JSON.stringify({ question: parsed.data.question, context }),
+      input: prepared.data.input,
       outputSchema: assistantOutputSchema,
+      expectedProvider: prepared.data.provider,
+      expectedModel: prepared.data.model,
     });
     const { data: run } = await supabase.from("ai_agent_runs").select("id").eq("owner_id", user.id)
       .eq("agent_key", "assistant").eq("idempotency_key", parsed.data.idempotencyKey).maybeSingle();

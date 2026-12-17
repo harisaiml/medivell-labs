@@ -10,6 +10,8 @@ const requestSchema = z.object({
   idempotencyKey: z.string().min(1).max(160),
   system: z.string().min(1).max(12000),
   input: z.string().min(1).max(200000),
+  expectedProvider: z.enum(["openai", "gemini"]).optional(),
+  expectedModel: z.string().min(1).max(120).optional(),
 }).strict();
 
 type AiRun = NonNullable<Awaited<ReturnType<typeof loadRun>>["run"]>;
@@ -42,6 +44,10 @@ export async function runConfigured<T>(request: z.infer<typeof requestSchema> & 
 
   const { run, error: runError } = await loadRun(supabase, parsed.agent as AiAgentKey, parsed.idempotencyKey);
   if (runError || !run) throw new AiGatewayError("configuration", "Enable and configure this AI task before running it.");
+  if ((parsed.expectedProvider && run.provider !== parsed.expectedProvider) || (parsed.expectedModel && run.model_id !== parsed.expectedModel)) {
+    await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "configuration" });
+    throw new AiGatewayError("configuration", "AI settings changed after review. Review the request again before running it.");
+  }
   let pricing: AiPrice;
   try { pricing = pricingFromRun(run); }
   catch { await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "configuration" }); throw new AiGatewayError("configuration", "Save valid model pricing before running this task."); }

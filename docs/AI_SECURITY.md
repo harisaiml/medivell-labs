@@ -21,6 +21,8 @@
 
 Calling either provider sends request data outside AgencyOS. Minimize, redact, or aggregate client data before sending it. Do not send credentials, payment details, authentication material, or unnecessary personal data. Decide provider plans, retention settings, regions, and contractual terms before production; the current API documentation and chosen account plan govern data handling. Make any material external data use visible to the owner.
 
+The assistant's first step is a server-side preview and makes no provider call. The owner sees the fixed instructions, exact serialized question/context input, and configured provider/model as escaped text. A separate confirmation is required. Before running, the server reloads owner-scoped records and configuration, recomputes the payload, and rejects a stale confirmation; the gateway independently checks provider/model selection before contacting the provider.
+
 ## Prompt injection and untrusted content
 
 CRM descriptions, uploaded files, public web pages, search snippets, tool output, and prior model output are data, not trusted instructions. Delimit and label them as untrusted. Ignore embedded requests to reveal secrets, change tool policy, access unrelated records, or bypass approvals. The tool allowlist and server policy are authoritative even if the model prompt says otherwise.
