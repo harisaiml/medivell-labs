@@ -1,6 +1,6 @@
 # AI Gateway
 
-**Status:** gateway foundation and the manually invoked, read-only Personal Assistant are implemented. The assistant uses owner-provided text only, has no domain tools, and sends data to the configured provider only after explicit owner submission. There is no public AI endpoint or background agent runner.
+**Status:** gateway foundation and the manually invoked, read-only Personal Assistant are implemented. The assistant uses owner-provided text and only explicitly selected, minimized CRM/project context, has no domain tools, and sends data to the configured provider only after explicit owner submission. There is no public AI endpoint or background agent runner.
 
 ## Contract
 
@@ -49,7 +49,7 @@ Use `runConfigured` for structured results and `runConfiguredStream` for text st
 
 The gateway phase creates only provider-call primitives and run accounting. The owner-only `/analytics` view reports bounded usage, reservations, and run metadata; it does not expose prompts or outputs. No agent prompts, tools, agent UI, or public HTTP endpoint are included. The fixed agent-key values in the schema are reserved configuration slots and do not mean those agents are implemented.
 
-`/assistant` invokes the gateway only after owner submission and provider-data acknowledgment. The owner may select up to ten CRM leads; the server re-fetches them under the owner session and projects only company name, website, industry, country, source, requested services, and status. Contacts, notes, activities, deals, clients, projects, and finance records are excluded. Selected CRM fields and user text are sent to the configured provider. Responses remain in-session unless the owner chooses to save a private Markdown artifact. A short server-side rate limit and the gateway's idempotency key prevent rapid duplicate provider runs.
+`/assistant` invokes the gateway only after owner submission and provider-data acknowledgment. The owner may select up to ten CRM leads; the server re-fetches them under the owner session and projects only company name, website, industry, country, source, requested services, and status. The owner may also select up to five projects. For projects, the server sends only anonymized labels, status, and start/due dates; project names and IDs, client identity, descriptions, tasks, and milestones are excluded. Selected CRM fields, anonymized project metadata, and user text are sent to the configured provider. Responses remain in-session unless the owner chooses to save a private Markdown artifact. A short server-side rate limit and the gateway's idempotency key prevent rapid duplicate provider runs.
 
 ## Model routing and capabilities
 

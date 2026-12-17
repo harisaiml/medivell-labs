@@ -6,7 +6,7 @@ import { AiGatewayError, runConfigured } from "@/lib/ai";
 import { createAiArtifact } from "@/lib/ai/artifacts";
 import { createClient } from "@/lib/supabase/server";
 import { assistantOutputSchema, assistantSystemPrompt, parseAssistantRequest } from "./contract";
-import { assistantLeadRecordSchema, buildAssistantContext } from "./lead-context";
+import { assistantLeadRecordSchema, assistantProjectRecordSchema, buildAssistantContext } from "./lead-context";
 import { z } from "zod";
 const saveSchema = z.object({ runId: z.string().uuid(), answer: z.string().trim().min(1).max(12000) }).strict();
 
@@ -31,7 +31,7 @@ function gatewayError(error: unknown) {
 export async function runAssistantAction(_previous: AssistantActionState, formData: FormData): Promise<AssistantActionState> {
   const nextKey = randomUUID();
   const parsed = parseAssistantRequest({
-    question: field(formData, "question"), context: field(formData, "context"), leadIds: formData.getAll("leadIds"),
+    question: field(formData, "question"), context: field(formData, "context"), leadIds: formData.getAll("leadIds"), projectIds: formData.getAll("projectIds"),
     providerNotice: field(formData, "providerNotice"), idempotencyKey: field(formData, "idempotencyKey"),
   });
   if (!parsed.success) return { ...initialAssistantActionState(nextKey), error: "Enter a question and acknowledge the provider data notice." };
@@ -41,6 +41,7 @@ export async function runAssistantAction(_previous: AssistantActionState, formDa
   if (authError || !user) return { ...initialAssistantActionState(nextKey), error: "Sign in to use the assistant.", answer: null, runId: null };
 
   let context = parsed.data.context;
+  let safeLeads: z.infer<typeof assistantLeadRecordSchema>[] = [];
   if (parsed.data.leadIds.length) {
     const { data: leads, error: leadsError } = await supabase.from("leads")
       .select("company_name, website, industry, country, lead_source, services_required, status")
@@ -48,10 +49,27 @@ export async function runAssistantAction(_previous: AssistantActionState, formDa
     if (leadsError || !leads || leads.length !== parsed.data.leadIds.length) {
       return { ...initialAssistantActionState(nextKey), error: "One or more selected leads could not be loaded for your account." };
     }
-    const safeLeads = z.array(assistantLeadRecordSchema).safeParse(leads);
-    if (!safeLeads.success) return { ...initialAssistantActionState(nextKey), error: "The selected CRM records could not be prepared safely." };
-    const boundedContext = buildAssistantContext(parsed.data.context, safeLeads.data);
-    if (!boundedContext) return { ...initialAssistantActionState(nextKey), error: "The combined context is too large. Select fewer leads or shorten the context." };
+    const parsedLeads = z.array(assistantLeadRecordSchema).safeParse(leads);
+    if (!parsedLeads.success) return { ...initialAssistantActionState(nextKey), error: "The selected CRM records could not be prepared safely." };
+    safeLeads = parsedLeads.data;
+  }
+  let safeProjects: z.infer<typeof assistantProjectRecordSchema>[] = [];
+  if (parsed.data.projectIds.length) {
+    const { data: projects, error: projectsError } = await supabase.from("projects")
+      .select("id, status, starts_on, due_on")
+      .eq("owner_id", user.id).in("id", parsed.data.projectIds);
+    if (projectsError || !projects || projects.length !== parsed.data.projectIds.length) {
+      return { ...initialAssistantActionState(nextKey), error: "One or more selected projects could not be loaded for your account." };
+    }
+    const parsedProjects = z.array(assistantProjectRecordSchema).safeParse(projects);
+    if (!parsedProjects.success) return { ...initialAssistantActionState(nextKey), error: "The selected projects could not be prepared safely." };
+    const projectsById = new Map(parsedProjects.data.map((project) => [project.id, project]));
+    safeProjects = parsed.data.projectIds.map((id) => projectsById.get(id)).filter((project): project is z.infer<typeof assistantProjectRecordSchema> => Boolean(project));
+    if (safeProjects.length !== parsed.data.projectIds.length) return { ...initialAssistantActionState(nextKey), error: "One or more selected projects could not be loaded for your account." };
+  }
+  if (safeLeads.length || safeProjects.length) {
+    const boundedContext = buildAssistantContext(parsed.data.context, safeLeads, safeProjects);
+    if (!boundedContext) return { ...initialAssistantActionState(nextKey), error: "The combined context is too large. Select fewer records or shorten the context." };
     context = boundedContext;
   }
 

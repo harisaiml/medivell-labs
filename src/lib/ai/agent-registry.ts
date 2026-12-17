@@ -22,7 +22,7 @@ export const agentRegistry: Record<AiAgentKey, AgentDefinition> = {
   research: { key: "research", version: 1, inputSchema: researchInput, dataScopes: ["workspace.read"], toolKeys: [], approvalClass: "none" },
   planning: { key: "planning", version: 1, inputSchema: planningInput, dataScopes: ["workspace.read"], toolKeys: [], approvalClass: "none" },
   lead_discovery: { key: "lead_discovery", version: 1, inputSchema: leadDiscoveryInput, dataScopes: [], toolKeys: [], approvalClass: "none" },
-  assistant: { key: "assistant", version: 1, inputSchema: assistantInput, dataScopes: ["workspace.read", "crm.lead.selected.safe_fields"], toolKeys: [], approvalClass: "none" },
+  assistant: { key: "assistant", version: 1, inputSchema: assistantInput, dataScopes: ["workspace.read", "crm.lead.selected.safe_fields", "projects.selected.status_dates_anonymized"], toolKeys: [], approvalClass: "none" },
 } satisfies Record<AiAgentKey, AgentDefinition>;
 
 export function validateAgentInput(agentKey: AiAgentKey, input: unknown) {
