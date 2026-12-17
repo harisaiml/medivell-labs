@@ -1,7 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { runAssistantAction, saveAssistantArtifactAction } from "../actions";
+
+type LeadOption = { id: string; company_name: string; industry: string | null; status: string };
 
 function SaveAnswer({ runId, answer }: { runId: string; answer: string }) {
   const [state, action, pending] = useActionState(async (_previous: { error: string | null; saved: boolean }, formData: FormData) => {
@@ -16,17 +18,33 @@ function SaveAnswer({ runId, answer }: { runId: string; answer: string }) {
   </form>;
 }
 
-export function AssistantWorkspace({ initialIdempotencyKey }: { initialIdempotencyKey: string }) {
+export function AssistantWorkspace({ initialIdempotencyKey, leadOptions, leadOptionsError }: { initialIdempotencyKey: string; leadOptions: LeadOption[]; leadOptionsError: string | null }) {
   const [state, action, pending] = useActionState(runAssistantAction, { answer: null, runId: null, error: null, idempotencyKey: initialIdempotencyKey });
+  const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
+  const [leadSearch, setLeadSearch] = useState("");
+  const filteredLeads = useMemo(() => leadOptions.filter((lead) => `${lead.company_name} ${lead.industry ?? ""}`.toLowerCase().includes(leadSearch.trim().toLowerCase())), [leadOptions, leadSearch]);
+
+  function toggleLead(id: string, checked: boolean) {
+    setSelectedLeadIds((current) => checked ? (current.length >= 10 ? current : [...current, id]) : current.filter((item) => item !== id));
+  }
 
   return <section className="assistant-workspace" aria-labelledby="assistant-title">
-    <header className="crm-page-heading"><div><p className="crm-eyebrow">MEDIVELL LABS · AI WORKSPACE</p><h1 id="assistant-title">Personal assistant</h1><p className="crm-subheading">Ask a question using only the context you provide. No AgencyOS records or external sources are included.</p></div></header>
-    <div className="assistant-provider-notice" role="note"><strong>Provider data notice</strong><p>When you run this request, your question and supplied context are sent to the provider selected in AI settings for processing. Do not include credentials, payment details, or sensitive client data.</p></div>
+    <header className="crm-page-heading"><div><p className="crm-eyebrow">MEDIVELL LABS · AI WORKSPACE</p><h1 id="assistant-title">Personal assistant</h1><p className="crm-subheading">Ask a question with your own context and optionally selected CRM leads.</p></div></header>
+    <div className="assistant-provider-notice" role="note"><strong>Provider data notice</strong><p>When you run this request, your question, supplied context, and any selected leads’ company name, website, industry, country, lead source, requested services, and status are sent to your configured AI provider. Contact details, notes, activities, and deals are excluded. Do not include credentials, payment details, or sensitive client data.</p></div>
     <form action={action} className="assistant-form">
       <input type="hidden" name="idempotencyKey" value={state.idempotencyKey} />
       <label htmlFor="assistant-question">Question</label><textarea id="assistant-question" name="question" rows={4} maxLength={4000} required placeholder="What would you like help thinking through?" />
       <label htmlFor="assistant-context">Context <span>(optional, up to 8,000 characters)</span></label><textarea id="assistant-context" name="context" rows={6} maxLength={8000} placeholder="Add only the details needed to answer." />
-      <label className="assistant-consent"><input type="checkbox" name="providerNotice" value="true" required /><span>I understand this text will be sent to my configured AI provider when I run it.</span></label>
+      <fieldset className="assistant-lead-picker"><legend>CRM leads <span>(optional · up to 10)</span></legend>
+        <label htmlFor="assistant-lead-search">Find a lead</label><input id="assistant-lead-search" type="search" value={leadSearch} onChange={(event) => setLeadSearch(event.target.value)} placeholder="Search company or industry" />
+        <p className="assistant-lead-count" aria-live="polite">{selectedLeadIds.length} of 10 selected · choose from the 100 most recent leads</p>
+        {leadOptionsError && <p role="status" className="assistant-save-help">{leadOptionsError}</p>}
+        {!leadOptions.length ? <p className="assistant-save-help">No CRM leads available to select.</p> : <div className="assistant-lead-list" aria-label="Available CRM leads">
+          {filteredLeads.map((lead) => <label key={lead.id}><input type="checkbox" name="leadIds" value={lead.id} checked={selectedLeadIds.includes(lead.id)} disabled={!selectedLeadIds.includes(lead.id) && selectedLeadIds.length >= 10} onChange={(event) => toggleLead(lead.id, event.target.checked)} /><span><strong>{lead.company_name}</strong><small>{lead.industry ?? "Industry not set"} · {lead.status.replaceAll("_", " ")}</small></span></label>)}
+          {!filteredLeads.length && <p className="assistant-save-help">No leads match this search.</p>}
+        </div>}
+      </fieldset>
+      <label className="assistant-consent"><input type="checkbox" name="providerNotice" value="true" required /><span>I understand my question, context, and any selected CRM fields will be sent to my configured AI provider when I run it.</span></label>
       {state.error && <p role="alert" className="assistant-error">{state.error}</p>}
       <button className="crm-button primary" type="submit" disabled={pending}>{pending ? "Thinking…" : "Run assistant"}</button>
     </form>

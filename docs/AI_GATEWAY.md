@@ -49,7 +49,7 @@ Use `runConfigured` for structured results and `runConfiguredStream` for text st
 
 The gateway phase creates only provider-call primitives and run accounting. The owner-only `/analytics` view reports bounded usage, reservations, and run metadata; it does not expose prompts or outputs. No agent prompts, tools, agent UI, or public HTTP endpoint are included. The fixed agent-key values in the schema are reserved configuration slots and do not mean those agents are implemented.
 
-`/assistant` is the first approved feature to invoke the gateway. The owner must acknowledge the provider data notice for each request. The request uses only the validated question and optional context entered on that page; it does not query CRM, client, project, or finance data. Responses are shown in the active session and are not persisted unless the owner chooses to save a private Markdown artifact. A short server-side rate limit and the gateway's idempotency key prevent rapid duplicate provider runs.
+`/assistant` invokes the gateway only after owner submission and provider-data acknowledgment. The owner may select up to ten CRM leads; the server re-fetches them under the owner session and projects only company name, website, industry, country, source, requested services, and status. Contacts, notes, activities, deals, clients, projects, and finance records are excluded. Selected CRM fields and user text are sent to the configured provider. Responses remain in-session unless the owner chooses to save a private Markdown artifact. A short server-side rate limit and the gateway's idempotency key prevent rapid duplicate provider runs.
 
 ## Model routing and capabilities
 

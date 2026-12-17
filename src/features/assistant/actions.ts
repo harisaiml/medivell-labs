@@ -6,6 +6,7 @@ import { AiGatewayError, runConfigured } from "@/lib/ai";
 import { createAiArtifact } from "@/lib/ai/artifacts";
 import { createClient } from "@/lib/supabase/server";
 import { assistantOutputSchema, assistantSystemPrompt, parseAssistantRequest } from "./contract";
+import { assistantLeadRecordSchema, buildAssistantContext } from "./lead-context";
 import { z } from "zod";
 const saveSchema = z.object({ runId: z.string().uuid(), answer: z.string().trim().min(1).max(12000) }).strict();
 
@@ -30,7 +31,7 @@ function gatewayError(error: unknown) {
 export async function runAssistantAction(_previous: AssistantActionState, formData: FormData): Promise<AssistantActionState> {
   const nextKey = randomUUID();
   const parsed = parseAssistantRequest({
-    question: field(formData, "question"), context: field(formData, "context"),
+    question: field(formData, "question"), context: field(formData, "context"), leadIds: formData.getAll("leadIds"),
     providerNotice: field(formData, "providerNotice"), idempotencyKey: field(formData, "idempotencyKey"),
   });
   if (!parsed.success) return { ...initialAssistantActionState(nextKey), error: "Enter a question and acknowledge the provider data notice." };
@@ -38,6 +39,21 @@ export async function runAssistantAction(_previous: AssistantActionState, formDa
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return { ...initialAssistantActionState(nextKey), error: "Sign in to use the assistant.", answer: null, runId: null };
+
+  let context = parsed.data.context;
+  if (parsed.data.leadIds.length) {
+    const { data: leads, error: leadsError } = await supabase.from("leads")
+      .select("company_name, website, industry, country, lead_source, services_required, status")
+      .eq("owner_id", user.id).is("deleted_at", null).in("id", parsed.data.leadIds);
+    if (leadsError || !leads || leads.length !== parsed.data.leadIds.length) {
+      return { ...initialAssistantActionState(nextKey), error: "One or more selected leads could not be loaded for your account." };
+    }
+    const safeLeads = z.array(assistantLeadRecordSchema).safeParse(leads);
+    if (!safeLeads.success) return { ...initialAssistantActionState(nextKey), error: "The selected CRM records could not be prepared safely." };
+    const boundedContext = buildAssistantContext(parsed.data.context, safeLeads.data);
+    if (!boundedContext) return { ...initialAssistantActionState(nextKey), error: "The combined context is too large. Select fewer leads or shorten the context." };
+    context = boundedContext;
+  }
 
   const recentSince = new Date(Date.now() - 30_000).toISOString();
   const { count, error: rateError } = await supabase.from("ai_agent_runs").select("id", { count: "exact", head: true })
@@ -49,7 +65,7 @@ export async function runAssistantAction(_previous: AssistantActionState, formDa
       agent: "assistant",
       idempotencyKey: parsed.data.idempotencyKey,
       system: assistantSystemPrompt,
-      input: JSON.stringify(parsed.data.agentInput),
+      input: JSON.stringify({ question: parsed.data.question, context }),
       outputSchema: assistantOutputSchema,
     });
     const { data: run } = await supabase.from("ai_agent_runs").select("id").eq("owner_id", user.id)
