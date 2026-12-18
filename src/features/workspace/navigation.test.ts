@@ -14,6 +14,7 @@ describe("workspace navigation route matching", () => {
   it("keeps detail pages associated with their parent section", () => {
     expect(isWorkspaceRouteActive("/projects/abc-123", "/projects")).toBe(true);
     expect(isWorkspaceRouteActive("/clients/abc-123", "/clients")).toBe(true);
+    expect(isWorkspaceRouteActive("/website-pages", "/website-pages")).toBe(true);
   });
 
   it("does not match unrelated route prefixes", () => {

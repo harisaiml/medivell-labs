@@ -13,6 +13,8 @@ type ExpenseCategory = "software" | "contractor" | "marketing" | "operations" | 
 type AiAgentKey = "research" | "planning" | "lead_discovery" | "assistant";
 type AiProvider = "openai" | "gemini";
 type AiApprovalStatus = "pending" | "approved" | "denied" | "expired";
+type WebsitePageType = "website" | "landing_page";
+type WebsitePageStatus = "draft" | "published" | "archived";
 type LeadFields = {
   company_name: string; website: string | null; linkedin_url: string | null; instagram_url: string | null;
   other_social_url: string | null; country: string | null; location: string | null; industry: string | null;
@@ -28,6 +30,11 @@ type CrmLeadArgs = {
 export interface Database {
   public: {
     Tables: {
+      website_pages: Table<
+        { id: string; owner_id: string; name: string; url: string; page_type: WebsitePageType; status: WebsitePageStatus; campaign: string | null; notes: string | null; last_reviewed_on: string | null; created_at: string; updated_at: string },
+        { owner_id: string; name: string; url: string; page_type: WebsitePageType; status?: WebsitePageStatus; campaign?: string | null; notes?: string | null; last_reviewed_on?: string | null; id?: string; created_at?: string; updated_at?: string },
+        { name?: string; url?: string; page_type?: WebsitePageType; status?: WebsitePageStatus; campaign?: string | null; notes?: string | null; last_reviewed_on?: string | null; updated_at?: string }
+      >;
       profiles: Table<
         { id: string; full_name: string | null; currency_code: CurrencyCode; timezone: string; created_at: string; updated_at: string },
         { id: string; full_name?: string | null; currency_code?: CurrencyCode; timezone?: string; created_at?: string; updated_at?: string },

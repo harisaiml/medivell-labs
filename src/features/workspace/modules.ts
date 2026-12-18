@@ -4,6 +4,7 @@ export const modules = [
   { href: "/clients", label: "Clients", icon: "clients", group: "Workspace" },
   { href: "/projects", label: "Projects", icon: "projects", group: "Workspace" },
   { href: "/finance", label: "Finance", icon: "finance", group: "Workspace" },
+  { href: "/website-pages", label: "Website & Pages", icon: "website", group: "Workspace" },
   { href: "/automations", label: "AI Workflows", icon: "workflows", group: "Workspace" },
   { href: "/assistant", label: "Assistant", icon: "assistant", group: "Intelligence" },
   { href: "/analytics", label: "Analytics", icon: "analytics", group: "Intelligence" },
