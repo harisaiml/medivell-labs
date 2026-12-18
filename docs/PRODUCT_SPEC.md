@@ -7,7 +7,7 @@ Private workspace for the Medivell Labs owner. AgencyOS manages sales, clients, 
 - Executive dashboard
 - CRM and sales pipeline: leads, contacts, deals, activity, and follow-ups
 - Client management and onboarding
-- Project delivery: tasks, milestones, deadlines, and templates
+- Project delivery: tasks, milestones, deadlines, and built-in Website & landing page, Brand identity, and AI workflow delivery starters
 - Finance: invoices, manual payments, expenses, receivables, and profit
 - Website & pages: owner-only tracking for externally hosted website and landing pages; no built-in page editor or publishing in the initial release
 - AI Workflows hub for sticky-note ideas and private automation export files, with optional read-only n8n activity
