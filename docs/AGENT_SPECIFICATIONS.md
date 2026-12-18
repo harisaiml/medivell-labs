@@ -1,6 +1,6 @@
 # AgencyOS agent specifications
 
-**Status:** Research and Personal Assistant are implemented in bounded read-only modes. Planning and Lead Discovery remain planned. Each agent is a static registry entry with versioned prompts, Zod schemas, an explicit tool allowlist, a data-scope policy, and run limits.
+**Status:** Research, Personal Assistant, and Planning are implemented in bounded modes. Lead Discovery remains planned. Each agent is a static registry entry with versioned prompts, Zod schemas, an explicit tool allowlist, a data-scope policy, and run limits.
 
 ## Shared contract
 
@@ -20,11 +20,11 @@ The default is read-only. An agent may propose an action, but the server alone d
 
 ## Planning Agent
 
-**Purpose:** turn owner goals and business context into service positioning, offers, acquisition strategy, marketing roadmaps, weekly plans, and KPI proposals.
+**Status:** implemented for owner goals and optional single-project planning. **Purpose:** turn owner goals and bounded project context into delivery plans and KPI proposals.
 
-- Inputs: owner question, selected CRM/project/finance summaries, and relevant approved research artifacts.
-- Output: goal, assumptions, measurable outcomes, staged plan, proposed task list with owners/dates/links, risks, and KPI definitions.
-- Permissions: read only the minimum owner-scoped business context; create a plan artifact. Task creation is available only after the owner reviews and approves the exact task batch. No outreach, financial edits, or deletion.
+- Inputs: owner goal, optional owner-written context, and optionally one selected project with only name/status/dates, up to 30 milestone summaries, and up to 50 task summaries. CRM, client identity, finance, saved research, and workflow data are excluded in this phase.
+- Output: goal, assumptions, measurable outcomes, staged plan, proposed task list with due dates and priorities, risks, and KPI definitions.
+- Permissions: read the selected owner-scoped project summary; optionally save a private plan artifact. Task proposals can be edited and created only after a separate owner confirmation bound to the exact task batch; one database transaction creates all tasks and consumes the approval. No project creation, updates/deletes, outreach, or financial edits.
 - Quality: distinguish observed data from recommendations; identify missing data; do not invent actual KPI values or claim a plan has been executed.
 
 ## Lead Discovery Agent (formerly “Lead Scraper”)

@@ -12,7 +12,7 @@ type PaymentMethod = "bank_transfer" | "cash" | "card" | "other";
 type ExpenseCategory = "software" | "contractor" | "marketing" | "operations" | "travel" | "other";
 type AiAgentKey = "research" | "planning" | "lead_discovery" | "assistant";
 type AiProvider = "openai" | "gemini";
-type AiApprovalStatus = "pending" | "approved" | "denied" | "expired";
+type AiApprovalStatus = "pending" | "approved" | "denied" | "expired" | "executed";
 type WebsitePageType = "website" | "landing_page";
 type WebsitePageStatus = "draft" | "published" | "archived";
 type LeadFields = {
@@ -141,8 +141,8 @@ export interface Database {
         never
       >;
       ai_approval_requests: Table<
-        { id: string; owner_id: string; run_id: string; action_key: string; arguments_sha256: string; target_ids: Json; preview: string; status: AiApprovalStatus; expires_at: string; decided_at: string | null; created_at: string },
-        { owner_id: string; run_id: string; action_key: string; arguments_sha256: string; target_ids?: Json; preview: string; expires_at?: string; id?: string; created_at?: string },
+        { id: string; owner_id: string; run_id: string; action_key: string; arguments_sha256: string; target_ids: Json; preview: string; proposal_payload: string | null; status: AiApprovalStatus; expires_at: string; decided_at: string | null; created_at: string },
+        { owner_id: string; run_id: string; action_key: string; arguments_sha256: string; target_ids?: Json; preview: string; proposal_payload?: string | null; expires_at?: string; id?: string; created_at?: string },
         never
       >;
       ai_artifacts: Table<
@@ -192,6 +192,7 @@ export interface Database {
       release_ai_budget: { Args: { p_reservation_id: string }; Returns: undefined };
       finish_ai_run: { Args: { p_run_id: string; p_status: "succeeded" | "failed" | "cancelled"; p_summary?: string | null; p_error_code?: string | null }; Returns: undefined };
       decide_ai_approval: { Args: { p_approval_id: string; p_approve: boolean }; Returns: AiApprovalStatus };
+      apply_approved_task_batch: { Args: { p_approval_id: string }; Returns: number };
       issue_ai_handoff_callback: { Args: { p_run_id: string; p_token_hash: string; p_expires_at: string }; Returns: undefined };
       receive_ai_handoff_callback: { Args: { p_token: string; p_receipt: "accepted" | "rejected" | "failed" }; Returns: boolean };
       get_executive_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };

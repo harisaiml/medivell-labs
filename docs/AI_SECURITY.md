@@ -1,6 +1,6 @@
 # AI security and privacy
 
-**Status:** requirements for the implemented gateway, manually invoked Personal Assistant, and manually invoked public-source Research Agent. Tests mock providers; no live provider request was made while implementing this phase.
+**Status:** requirements for the implemented gateway, manually invoked Personal Assistant, public-source Research Agent, and project-scoped Planning Agent. Tests mock providers; no live provider request was made while implementing the Planning phase.
 
 ## Credentials
 
@@ -24,6 +24,8 @@ Calling either provider sends request data outside AgencyOS. Minimize, redact, o
 The assistant's first step is a server-side preview and makes no provider call. The owner sees the fixed instructions, exact serialized question/context input, and configured provider/model as escaped text. A separate confirmation is required. Before running, the server reloads owner-scoped records and configuration, recomputes the payload, and rejects a stale confirmation; the gateway independently checks provider/model selection before contacting the provider.
 
 Research preview is also provider-free. It contains only the question and explicit public-research scope; no AgencyOS records are loaded into the payload. The confirmation digest covers request and pricing/model/token/run settings and is checked again against `start_ai_run`. The adapter exposes only the hosted OpenAI web-search tool, requires at least one search, and caps calls at three. Citations must be HTTPS URLs without embedded credentials; they are rendered as escaped text and links and are not independently fetched or verified by AgencyOS. Research cost is estimated from reported tokens and search-call count. Search-result token volume is variable, so the configured maximum is used for preflight/reservation and is not a guaranteed billing ceiling.
+
+Planning follows the same provider-free preview/confirm pattern. It sends only a goal, optional owner text, and a minimized summary for at most one owner-selected project. The server re-reads that project under the owner session and binds its snapshot, provider/model, pricing, token limits, timeout, and run cap to the confirmation; the gateway checks the configuration snapshot again before provider access. Planning output is strict-schema validated and rendered as escaped text. Proposed tasks remain suggestions until the owner edits/reviews them and submits a separate approval. The task batch is serialized and hash-bound to a short-lived approval row. A fixed-search-path, owner-checked `SECURITY DEFINER` RPC locks the approval, validates the exact payload and project ownership, creates all tasks in one transaction, and changes the approval status to `executed`. Retries cannot duplicate the batch. No model-controlled function tools are enabled.
 
 ## Prompt injection and untrusted content
 

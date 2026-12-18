@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261215054825_ai_provider_settings.sql"), "utf8");
 const researchMigration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261218043616_research_web_search_pricing.sql"), "utf8");
+const planningMigration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261218052031_planning_approved_task_batches.sql"), "utf8");
 
 describe("AI provider settings migration", () => {
   it("requires a complete, bounded pricing tuple and verified metadata when enabled", () => {
@@ -18,6 +19,21 @@ describe("AI provider settings migration", () => {
     expect(migration).toMatch(/revoke all on function public\.start_ai_run\(text, text\) from public, anon/i);
     expect(migration).toMatch(/grant execute on function public\.start_ai_run\(text, text\) to authenticated/i);
     expect(migration).toMatch(/auth\.uid\(\)/i);
+  });
+});
+
+describe("Planning Agent task approval migration", () => {
+  it("keeps the payload hash-bound and creates approved tasks in one owner-checked transaction", () => {
+    expect(planningMigration).toMatch(/proposal_payload text/i);
+    expect(planningMigration).toMatch(/extensions\.digest\(convert_to\(v_approval\.proposal_payload, 'UTF8'\), 'sha256'\)/i);
+    expect(planningMigration).toMatch(/where id = p_approval_id and owner_id = v_owner_id for update/i);
+    expect(planningMigration).toMatch(/status <> 'approved'/i);
+    expect(planningMigration).toMatch(/status = 'executed'/i);
+    expect(planningMigration).toMatch(/from public\.projects p where p\.id = v_project_id and p\.owner_id = v_owner_id/i);
+    expect(planningMigration).toMatch(/insert into public\.tasks/i);
+    expect(planningMigration).toMatch(/security definer\s+set search_path = ''/i);
+    expect(planningMigration).toMatch(/revoke all on function public\.apply_approved_task_batch\(uuid\) from public, anon/i);
+    expect(planningMigration).toMatch(/grant execute on function public\.apply_approved_task_batch\(uuid\) to authenticated/i);
   });
 });
 

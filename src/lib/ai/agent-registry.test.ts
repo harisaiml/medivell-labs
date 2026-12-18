@@ -13,6 +13,9 @@ describe("fixed AI agent registry", () => {
   it("validates version 1 inputs strictly", () => {
     expect(validateAgentInput("research", { question: "Summarize", geography: "", industry: "", service: "", timeWindow: "", allowedDomains: [] }).success).toBe(true);
     expect(validateAgentInput("research", { question: "", admin: true }).success).toBe(false);
+    expect(validateAgentInput("planning", { goal: "Plan delivery", context: "", admin: true }).success).toBe(false);
+    expect(agentRegistry.planning.approvalClass).toBe("owner_required");
+    expect(agentRegistry.planning.dataScopes).toEqual(["projects.selected.minimized"]);
   });
 
   it("denies unknown agents, unknown tools, and all tools absent from the registry", () => {

@@ -1,6 +1,6 @@
 # AgencyOS AI architecture
 
-**Status:** gateway foundation, provider/model settings, usage accounting, owner-only AI usage reporting, read-only Personal Assistant, and public-source Research Agent are implemented. Planning and Lead Discovery executors are not active.
+**Status:** gateway foundation, provider/model settings, usage accounting, owner-only AI usage reporting, read-only Personal Assistant, public-source Research Agent, and project-scoped Planning Agent are implemented. Lead Discovery is not active.
 
 ## Goals and boundaries
 
@@ -37,6 +37,8 @@ flowchart LR
 The diagram describes the target architecture beyond the implemented gateway. `/automations` (shown as AI Workflows in navigation) provides owner-scoped idea notes and a private reference library for workflow export files. It optionally reads bounded workflow and execution summaries from the configured n8n public API. It never imports, triggers, edits, activates, or executes workflow files. Agent execution and n8n callbacks are not connected. `/settings` contains owner-only AI provider/model configuration and budget controls.
 
 The Research Agent makes one synchronous OpenAI Responses API request with only hosted web search, a required-search policy, low search context, and no more than three tool calls. Its input is a confirmed public question/scope only. Owner CRM, client, project, finance, workflow, and artifact data are not included. Source annotations become HTTPS citations; this feature does not independently fetch or validate source contents. The owner may save a private text artifact. Search and token charges are estimates, and the configured cap cannot guarantee the provider invoice because returned search context can vary.
+
+The Planning Agent uses one confirmed structured-output request and no model tools. It may include a minimized summary from one explicitly selected owner project; it does not read CRM, finance, client identity, research artifacts, or workflow data. Its optional task batch is edited and approved separately, then created through a fixed-search-path, owner-checked, one-time database transaction.
 
 ## Responsibilities
 
