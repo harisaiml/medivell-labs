@@ -6,6 +6,8 @@ import { hasSupabaseEnv } from "@/lib/validation/env";
 
 type PageProps = { searchParams: Promise<{ q?: string; status?: string; type?: string; page?: string }> };
 
+export const metadata = { title: "Website & Pages" };
+
 export default async function Page({ searchParams }: PageProps) {
   if (!hasSupabaseEnv(process.env)) redirect("/");
   const data = await loadWebsitePages(await searchParams);

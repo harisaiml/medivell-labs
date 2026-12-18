@@ -7,6 +7,7 @@ import { hasSupabaseEnv } from "@/lib/validation/env";
 type LoginPageProps = { searchParams: Promise<{ error?: string }> };
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Sign in" };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   if (!hasSupabaseEnv(process.env)) redirect("/");

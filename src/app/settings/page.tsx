@@ -3,6 +3,8 @@ import { AiSettings } from "@/features/settings/components/ai-settings";
 import { WorkspaceProfileSettings } from "@/features/settings/components/workspace-profile-settings";
 import { loadAiSettings } from "@/features/settings/queries";
 
+export const metadata = { title: "Settings" };
+
 export default async function Page() {
   const settings = await loadAiSettings();
   return <ProtectedWorkspace><main className="settings-page">

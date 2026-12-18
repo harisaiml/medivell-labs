@@ -4,6 +4,8 @@ import { FinanceWorkspace } from "@/features/finance/components/finance-workspac
 import { loadFinanceWorkspace } from "@/features/finance/queries";
 import { hasSupabaseEnv } from "@/lib/validation/env";
 
+export const metadata = { title: "Finance" };
+
 export default async function FinancePage() {
   if (!hasSupabaseEnv(process.env)) redirect("/");
   const data = await loadFinanceWorkspace();

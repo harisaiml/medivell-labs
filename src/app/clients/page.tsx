@@ -6,6 +6,8 @@ import { hasSupabaseEnv } from "@/lib/validation/env";
 
 type ClientsPageProps = { searchParams: Promise<{ q?: string; status?: string; page?: string }> };
 
+export const metadata = { title: "Clients" };
+
 export default async function ClientsPage({ searchParams }: ClientsPageProps) {
   if (!hasSupabaseEnv(process.env)) redirect("/");
   const data = await loadClientsWorkspace(await searchParams);

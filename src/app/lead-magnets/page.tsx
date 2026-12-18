@@ -4,6 +4,8 @@ import { LeadMagnets } from "@/features/lead-magnets/components/lead-magnets";
 import { loadLeadMagnets } from "@/features/lead-magnets/queries";
 import { hasSupabaseEnv } from "@/lib/validation/env";
 
+export const metadata = { title: "Lead Magnets" };
+
 export default async function Page() {
   if (!hasSupabaseEnv(process.env)) redirect("/");
   const data = await loadLeadMagnets();

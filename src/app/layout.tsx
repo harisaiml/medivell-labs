@@ -10,8 +10,9 @@ const jetBrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mon
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "AgencyOS — Medivell Labs",
+  title: { default: "AgencyOS — Medivell Labs", template: "%s | AgencyOS" },
   description: "Medivell Labs private agency workspace.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -6,6 +6,8 @@ import { hasSupabaseEnv } from "@/lib/validation/env";
 
 type CrmPageProps = { searchParams: Promise<{ q?: string; status?: string; source?: string; page?: string }> };
 
+export const metadata = { title: "Sales CRM" };
+
 export default async function CrmPage({ searchParams }: CrmPageProps) {
   if (!hasSupabaseEnv(process.env)) redirect("/");
   const params = await searchParams;

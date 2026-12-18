@@ -7,6 +7,8 @@ import { hasSupabaseEnv } from "@/lib/validation/env";
 
 type ProjectDetailPageProps = { params: Promise<{ projectId: string }> };
 
+export const metadata = { title: "Project details" };
+
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   if (!hasSupabaseEnv(process.env)) redirect("/");
   const { projectId } = await params;
