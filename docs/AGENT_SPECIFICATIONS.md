@@ -1,6 +1,6 @@
 # AgencyOS agent specifications
 
-**Status:** planned. These are bounded responsibilities, not implemented agents. Each agent is a static registry entry with a versioned prompt, Zod input/output schemas, an explicit tool allowlist, a data-scope policy, and run limits.
+**Status:** Research and Personal Assistant are implemented in bounded read-only modes. Planning and Lead Discovery remain planned. Each agent is a static registry entry with versioned prompts, Zod schemas, an explicit tool allowlist, a data-scope policy, and run limits.
 
 ## Shared contract
 
@@ -10,12 +10,12 @@ The default is read-only. An agent may propose an action, but the server alone d
 
 ## Research Agent
 
-**Purpose:** produce cited research about markets, industries, competitors, ideal customer profiles, pricing, customer pain points, and opportunities.
+**Status:** implemented in public-source mode. **Purpose:** produce cited research about markets, industries, competitors, ideal customer profiles, pricing, customer pain points, and opportunities.
 
-- Inputs: a question, geography, industry, service/ICP scope, time window, and optional owner-selected prior artifacts.
-- Sources: permitted public web search, official company/publication pages, permitted provider research tools, and owner-selected documents. Do not circumvent login, paywalls, CAPTCHAs, robots restrictions, or terms.
+- Inputs: a question, geography, industry, service scope, time window, and optional allowed domains.
+- Sources: OpenAI hosted public web search only. No owner-selected documents or prior artifacts in this phase. Do not circumvent login, paywalls, CAPTCHAs, robots restrictions, or terms.
 - Output: summary, findings, evidence/source list (title, publisher, URL, retrieval date, relevant claim), confidence/unknowns, and a private research report artifact.
-- Permissions: read only owner-selected AgencyOS context and approved public sources; create an artifact. No CRM writes, outreach, financial changes, or record deletion.
+- Permissions: no private AgencyOS context; public search only; optionally create a private report artifact. No CRM writes, outreach, financial changes, or record deletion.
 - Quality: citations must support the associated claims; mark conflicting/old evidence and uncertainty. Do not present generated citations as verified if a source fetch was not completed.
 
 ## Planning Agent

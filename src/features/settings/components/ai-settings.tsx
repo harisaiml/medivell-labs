@@ -77,6 +77,11 @@ function AiConfigCard({ agentKey, config, providerKeys }: { agentKey: AiAgentKey
         <p className="ai-settings-help">Costs are estimates. Check the provider’s current pricing and record its source and effective date. No model or price is preselected.</p>
       </fieldset>
 
+      {agentKey === "research" && <fieldset className="ai-settings-fieldset"><legend>OpenAI web search pricing</legend>
+        <label className="ai-settings-field" htmlFor="research-web-search-price"><span>Price per search call (USD)</span><input id="research-web-search-price" name="pricingWebSearchMicrosPerCall" type="number" min="0" max="1000" step="0.000001" defaultValue={dollarsFromMicros(config?.pricing_web_search_micros_per_call ?? null)} /></label>
+        <p className="ai-settings-help">Required to enable Research. Record the provider’s current per-call rate. Each request allows at most 3 searches; total cost is an estimate because search-result token usage can vary.</p>
+      </fieldset>}
+
       <fieldset className="ai-settings-fieldset">
         <legend>Spend and request limits</legend>
         <div className="ai-settings-grid ai-settings-grid-four">

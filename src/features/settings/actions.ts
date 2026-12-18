@@ -39,6 +39,7 @@ export async function saveAiConfigAction(_previous: SettingsActionState, formDat
     pricingInput: field(formData, "pricingInput"),
     pricingCachedInput: field(formData, "pricingCachedInput"),
     pricingOutput: field(formData, "pricingOutput"),
+    pricingWebSearchMicrosPerCall: field(formData, "pricingWebSearchMicrosPerCall"),
     pricingEffectiveOn: field(formData, "pricingEffectiveOn"),
     pricingSourceUrl: field(formData, "pricingSourceUrl"),
   });
@@ -47,6 +48,7 @@ export async function saveAiConfigAction(_previous: SettingsActionState, formDat
   try {
     assertModelCapability(parsed.data.provider, parsed.data.modelId, "structured_output");
     assertModelCapability(parsed.data.provider, parsed.data.modelId, "streaming");
+    if (parsed.data.agentKey === "research" && parsed.data.enabled) assertModelCapability(parsed.data.provider, parsed.data.modelId, "web_search");
   } catch {
     return actionError("Choose a listed model that supports structured output and streaming.");
   }
@@ -76,6 +78,7 @@ export async function saveAiConfigAction(_previous: SettingsActionState, formDat
     pricing_input_micros_per_million: parsed.data.pricingInput,
     pricing_cached_input_micros_per_million: parsed.data.pricingCachedInput,
     pricing_output_micros_per_million: parsed.data.pricingOutput,
+    pricing_web_search_micros_per_call: parsed.data.pricingWebSearchMicrosPerCall,
     pricing_effective_on: parsed.data.pricingEffectiveOn,
     pricing_source_url: parsed.data.pricingSourceUrl,
   }, { onConflict: "owner_id,agent_key" });

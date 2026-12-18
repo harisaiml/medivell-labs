@@ -7,6 +7,7 @@ export const modules = [
   { href: "/website-pages", label: "Website & Pages", icon: "website", group: "Workspace" },
   { href: "/automations", label: "AI Workflows", icon: "workflows", group: "Workspace" },
   { href: "/assistant", label: "Assistant", icon: "assistant", group: "Intelligence" },
+  { href: "/research", label: "Research", icon: "research", group: "Intelligence" },
   { href: "/analytics", label: "Analytics", icon: "analytics", group: "Intelligence" },
   { href: "/settings", label: "Settings", icon: "settings", group: "Workspace" },
 ] as const;

@@ -20,7 +20,7 @@ vi.mock("@google/genai", () => ({
 }));
 
 import { geminiProvider } from "./gemini";
-import { openAiProvider } from "./openai";
+import { completeOpenAiResearch, openAiProvider } from "./openai";
 
 const request = {
   model: "gpt-6.3-astra",
@@ -58,5 +58,31 @@ describe("provider adapter contracts", () => {
     expect(result.value).toEqual({ answer: "hello" });
     expect(result.requestId).toBe("gemini_test");
     expect(result.usage).toEqual({ inputTokens: 12, outputTokens: 4, cachedInputTokens: 2, reasoningTokens: 1 });
+  });
+
+  it("uses only bounded hosted web search and normalizes HTTPS citations", async () => {
+    sdk.openAiCreate.mockResolvedValue({
+      status: "completed", output_text: "A sourced finding.", model: request.model, id: "resp_research",
+      output: [
+        { type: "web_search_call" },
+        { type: "message", content: [{ type: "output_text", text: "A sourced finding.", annotations: [
+          { type: "url_citation", url: "https://example.org/report", title: "Report", start_index: 0, end_index: 1 },
+          { type: "url_citation", url: "javascript:alert(1)", title: "Unsafe", start_index: 0, end_index: 1 },
+        ] }] },
+      ],
+      usage: { input_tokens: 22, output_tokens: 8, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } },
+    });
+    const result = await completeOpenAiResearch({ model: request.model, system: "Research safely", input: "Public question", maxOutputTokens: 80, timeoutMs: 10_000, allowedDomains: ["example.org"] });
+    expect(sdk.openAiCreate).toHaveBeenCalledWith(expect.objectContaining({
+      max_tool_calls: 3, tool_choice: "required", tools: [{ type: "web_search", search_context_size: "low", filters: { allowed_domains: ["example.org"] } }],
+    }), expect.any(Object));
+    expect(result.value.sources).toHaveLength(1);
+    expect(result.value.sources[0]?.url).toBe("https://example.org/report");
+    expect(result.value.searchCalls).toBe(1);
+  });
+
+  it("rejects research responses that did not invoke search", async () => {
+    sdk.openAiCreate.mockResolvedValue({ status: "completed", output_text: "Answer", model: request.model, id: "resp_empty", output: [] });
+    await expect(completeOpenAiResearch({ model: request.model, system: "Research", input: "Question", maxOutputTokens: 80, timeoutMs: 10_000, allowedDomains: [] })).rejects.toThrow("valid bounded search result");
   });
 });

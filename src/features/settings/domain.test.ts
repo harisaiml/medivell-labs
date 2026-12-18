@@ -15,6 +15,7 @@ const valid = {
   pricingInput: "0.400000",
   pricingCachedInput: "0.100000",
   pricingOutput: "2.000000",
+  pricingWebSearchMicrosPerCall: "",
   pricingEffectiveOn: "2026-12-15",
   pricingSourceUrl: "https://platform.openai.com/docs/pricing",
 };
@@ -30,6 +31,12 @@ describe("AI settings validation", () => {
   it("requires complete pricing before enabling a configuration", () => {
     expect(aiConfigFormSchema.safeParse({ ...valid, pricingSourceUrl: "" }).success).toBe(false);
     expect(aiConfigFormSchema.safeParse({ ...valid, pricingSourceUrl: "http://example.com" }).success).toBe(false);
+  });
+
+  it("requires OpenAI and per-call pricing to enable research", () => {
+    expect(aiConfigFormSchema.safeParse({ ...valid, agentKey: "research" }).success).toBe(false);
+    expect(aiConfigFormSchema.safeParse({ ...valid, agentKey: "research", pricingWebSearchMicrosPerCall: "0.01" }).success).toBe(true);
+    expect(aiConfigFormSchema.safeParse({ ...valid, agentKey: "research", provider: "gemini", pricingWebSearchMicrosPerCall: "0.01" }).success).toBe(false);
   });
 
   it("accepts empty optional slot budgets and validates explicit owner limits", () => {

@@ -27,6 +27,7 @@ export const aiConfigFormSchema = z.object({
   pricingInput: usdPerMillionRateMicros.pipe(z.number().int().min(0).max(1_000_000_000).nullable()),
   pricingCachedInput: usdPerMillionRateMicros.pipe(z.number().int().min(0).max(1_000_000_000).nullable()),
   pricingOutput: usdPerMillionRateMicros.pipe(z.number().int().min(0).max(1_000_000_000).nullable()),
+  pricingWebSearchMicrosPerCall: usdPerMillionRateMicros.pipe(z.number().int().min(0).max(1_000_000_000).nullable()),
   pricingEffectiveOn: optionalDate,
   pricingSourceUrl: optionalText(1000).pipe(z.url().refine((value) => value.startsWith("https://"), "Pricing source must use HTTPS.").nullable()),
 }).superRefine((value, context) => {
@@ -35,6 +36,8 @@ export const aiConfigFormSchema = z.object({
     && value.pricingEffectiveOn !== null && value.pricingSourceUrl !== null;
   if (suppliedRates && !completePricing) context.addIssue({ code: "custom", path: ["pricingInput"], message: "Enter input and output rates, effective date, and HTTPS source together." });
   if (value.enabled && !completePricing) context.addIssue({ code: "custom", path: ["enabled"], message: "Add complete pricing information before enabling this slot." });
+  if (value.agentKey === "research" && value.enabled && (value.provider !== "openai" || value.pricingWebSearchMicrosPerCall === null)) context.addIssue({ code: "custom", path: ["pricingWebSearchMicrosPerCall"], message: "Research requires OpenAI and a web search price per call." });
+  if ((value.agentKey !== "research" || value.provider !== "openai") && value.pricingWebSearchMicrosPerCall !== null) context.addIssue({ code: "custom", path: ["pricingWebSearchMicrosPerCall"], message: "Web search pricing is only valid for the OpenAI research slot." });
 });
 
 export const ownerBudgetFormSchema = z.object({

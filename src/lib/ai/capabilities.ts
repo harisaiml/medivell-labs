@@ -2,8 +2,8 @@ import { AiGatewayError, type AiCapability, type AiProviderId } from "./types";
 
 export const aiModelCatalog: Record<AiProviderId, Record<string, readonly AiCapability[]>> = {
   openai: {
-    "gpt-6.3-astra": ["text", "structured_output", "tools", "streaming"],
-    "gpt-6.2-sol": ["text", "structured_output", "tools", "streaming"],
+    "gpt-6.3-astra": ["text", "structured_output", "tools", "streaming", "web_search"],
+    "gpt-6.2-sol": ["text", "structured_output", "tools", "streaming", "web_search"],
     "gpt-6.1-terra": ["text", "structured_output", "tools", "streaming"],
     "gpt-6-luna": ["text", "structured_output", "tools", "streaming"],
   },

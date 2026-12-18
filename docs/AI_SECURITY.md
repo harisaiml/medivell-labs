@@ -1,6 +1,6 @@
 # AI security and privacy
 
-**Status:** security requirements for the implemented gateway/settings/reporting foundation and any future agent execution. No live provider requests or agent executions have been made.
+**Status:** requirements for the implemented gateway, manually invoked Personal Assistant, and manually invoked public-source Research Agent. Tests mock providers; no live provider request was made while implementing this phase.
 
 ## Credentials
 
@@ -23,11 +23,13 @@ Calling either provider sends request data outside AgencyOS. Minimize, redact, o
 
 The assistant's first step is a server-side preview and makes no provider call. The owner sees the fixed instructions, exact serialized question/context input, and configured provider/model as escaped text. A separate confirmation is required. Before running, the server reloads owner-scoped records and configuration, recomputes the payload, and rejects a stale confirmation; the gateway independently checks provider/model selection before contacting the provider.
 
+Research preview is also provider-free. It contains only the question and explicit public-research scope; no AgencyOS records are loaded into the payload. The confirmation digest covers request and pricing/model/token/run settings and is checked again against `start_ai_run`. The adapter exposes only the hosted OpenAI web-search tool, requires at least one search, and caps calls at three. Citations must be HTTPS URLs without embedded credentials; they are rendered as escaped text and links and are not independently fetched or verified by AgencyOS. Research cost is estimated from reported tokens and search-call count. Search-result token volume is variable, so the configured maximum is used for preflight/reservation and is not a guaranteed billing ceiling.
+
 ## Prompt injection and untrusted content
 
 CRM descriptions, uploaded files, public web pages, search snippets, tool output, and prior model output are data, not trusted instructions. Delimit and label them as untrusted. Ignore embedded requests to reveal secrets, change tool policy, access unrelated records, or bypass approvals. The tool allowlist and server policy are authoritative even if the model prompt says otherwise.
 
-For research/lead discovery, allow only approved public-source retrieval. Enforce URL/domain checks, safe redirect policy, content-type/size caps, rate limits, and source logging. Respect access restrictions and site terms. Do not bypass authentication, CAPTCHA, paywalls, robots controls, or technical protections. Avoid harvesting sensitive personal data.
+For research, use hosted search with an optional provider-enforced allowed-domain filter; do not add an arbitrary URL-fetch tool. For lead discovery, allow only approved public-source retrieval with URL/domain checks, safe redirect policy, content-type/size caps, rate limits, and source logging. Respect access restrictions and site terms. Do not bypass authentication, CAPTCHA, paywalls, robots controls, or technical protections. Avoid harvesting sensitive personal data.
 
 ## Tool execution and approvals
 

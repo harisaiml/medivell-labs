@@ -16,7 +16,7 @@ Private workspace for the Medivell Labs owner. AgencyOS manages sales, clients, 
 
 ## AI capabilities
 
-The owner-only OpenAI/Gemini gateway foundation, model and budget settings, and AI usage reporting are implemented. No provider requests or agent executions have been made. Research, Planning, Lead Discovery, and Personal Assistant remain future features requiring separate approval. Provider calls must remain server-side, use owner-scoped context and tool permissions, and require explicit owner approval for sensitive actions. See the AI architecture documents.
+The owner-only OpenAI/Gemini gateway foundation, model and budget settings, usage reporting, read-only Personal Assistant, and public-source Research Agent are implemented. Research uses a confirmed public-only request, OpenAI hosted web search, bounded search calls, HTTPS citations, and optional private report artifacts. Planning and Lead Discovery remain future features. Provider calls remain server-side, use owner-scoped access, and require explicit owner approval for sensitive actions. See the AI architecture documents.
 
 No team permissions, client logins, multi-tenancy, payment gateway, or custom workflow engine in the initial release. Support PKR, USD, GBP, AUD, and CAD; never aggregate mixed currencies without an explicit exchange rate.
 

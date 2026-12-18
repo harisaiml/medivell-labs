@@ -3,13 +3,15 @@ import { agentRegistry, validateAgentInput } from "./agent-registry";
 import { evaluateToolPolicy } from "./tool-policy";
 
 describe("fixed AI agent registry", () => {
-  it("defines only the four fixed slots and has no executable tools registered", () => {
+  it("defines only the four fixed slots and gives research only the public search tool", () => {
     expect(Object.keys(agentRegistry).sort()).toEqual(["assistant", "lead_discovery", "planning", "research"]);
-    expect(Object.values(agentRegistry).every((agent) => agent.version === 1 && agent.toolKeys.length === 0)).toBe(true);
+    expect(Object.values(agentRegistry).every((agent) => agent.version === 1)).toBe(true);
+    expect(agentRegistry.research.toolKeys).toEqual(["web.public_search"]);
+    expect(Object.entries(agentRegistry).filter(([key]) => key !== "research").every(([, agent]) => agent.toolKeys.length === 0)).toBe(true);
   });
 
   it("validates version 1 inputs strictly", () => {
-    expect(validateAgentInput("research", { question: "Summarize", sourceIds: [] }).success).toBe(true);
+    expect(validateAgentInput("research", { question: "Summarize", geography: "", industry: "", service: "", timeWindow: "", allowedDomains: [] }).success).toBe(true);
     expect(validateAgentInput("research", { question: "", admin: true }).success).toBe(false);
   });
 
