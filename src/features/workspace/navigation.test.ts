@@ -5,6 +5,7 @@ import { isWorkspaceRouteActive } from "./navigation";
 import { modules } from "./modules";
 
 const sidebarSource = readFileSync(resolve(process.cwd(), "src/components/workspace/sidebar.tsx"), "utf8");
+const sidebarStyles = readFileSync(resolve(process.cwd(), "src/app/design-system.css"), "utf8");
 
 describe("workspace navigation route matching", () => {
   it("marks only the overview route active on the overview page", () => {
@@ -23,6 +24,13 @@ describe("workspace navigation route matching", () => {
     expect(modules).toContainEqual(expect.objectContaining({ href: "/analytics", label: "AI Usage" }));
     expect(isWorkspaceRouteActive("/business-analytics", "/analytics")).toBe(false);
     expect(isWorkspaceRouteActive("/business-analytics", "/business-analytics")).toBe(true);
+  });
+
+  it("adds Lead Magnets and keeps long desktop navigation vertically scrollable", () => {
+    expect(modules).toContainEqual(expect.objectContaining({ href: "/lead-magnets", label: "Lead Magnets" }));
+    expect(sidebarSource).toContain('case "lead-magnets"');
+    expect(sidebarStyles).toMatch(/\.nav-groups\{[^}]*min-height:0[^}]*overflow-y:auto/);
+    expect(sidebarStyles).toMatch(/@media\(max-width:700px\)[\s\S]*?\.nav-groups\{display:flex;[^}]*overflow:auto/);
   });
 
   it("does not match unrelated route prefixes", () => {

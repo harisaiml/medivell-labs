@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { createExpenseAction, createInvoiceAction, initialFinanceActionState, markInvoiceSentAction, recordPaymentAction } from "../actions";
+import { initialFormActionState } from "@/lib/form-action-state";
+import { createExpenseAction, createInvoiceAction, markInvoiceSentAction, recordPaymentAction } from "../actions";
 import { currencies, expenseCategories, expenseCategoryLabels, paymentMethods, paymentMethodLabels } from "../domain";
 
 type ClientOption = { id: string; company_name: string };
@@ -13,7 +14,7 @@ function ActionMessage({ state }: { state: { error: string | null; success: stri
 }
 
 export function CreateInvoiceForm({ clients, currency }: { clients: ClientOption[]; currency: string }) {
-  const [state, action, pending] = useActionState(createInvoiceAction, initialFinanceActionState);
+  const [state, action, pending] = useActionState(createInvoiceAction, initialFormActionState);
   return <form action={action} className="finance-form">
     <label>Client<select name="clientId" required defaultValue=""><option value="" disabled>Select a client</option>{clients.map((client) => <option key={client.id} value={client.id}>{client.company_name}</option>)}</select></label>
     <label>Line item<input name="itemDescription" required minLength={2} maxLength={240} placeholder="Monthly design retainer" /></label>
@@ -28,12 +29,12 @@ export function CreateInvoiceForm({ clients, currency }: { clients: ClientOption
 }
 
 export function MarkInvoiceSentForm({ invoiceId }: { invoiceId: string }) {
-  const [state, action, pending] = useActionState(markInvoiceSentAction, initialFinanceActionState);
+  const [state, action, pending] = useActionState(markInvoiceSentAction, initialFormActionState);
   return <form action={action} className="finance-inline-action"><input type="hidden" name="invoiceId" value={invoiceId} /><button type="submit" className="crm-button secondary" disabled={pending}>{pending ? "Updating…" : "Mark sent"}</button><ActionMessage state={state} /></form>;
 }
 
 export function RecordPaymentForm({ invoiceId, balance }: { invoiceId: string; balance: string }) {
-  const [state, action, pending] = useActionState(recordPaymentAction, initialFinanceActionState);
+  const [state, action, pending] = useActionState(recordPaymentAction, initialFormActionState);
   return <form action={action} className="finance-payment-form">
     <input type="hidden" name="invoiceId" value={invoiceId} />
     <label><span className="client-sr-only">Payment amount</span><input name="amount" type="number" min="0.01" max={balance} step="0.01" placeholder="Amount received" required /></label>
@@ -45,7 +46,7 @@ export function RecordPaymentForm({ invoiceId, balance }: { invoiceId: string; b
 }
 
 export function CreateExpenseForm({ currency }: { currency: string }) {
-  const [state, action, pending] = useActionState(createExpenseAction, initialFinanceActionState);
+  const [state, action, pending] = useActionState(createExpenseAction, initialFormActionState);
   return <form action={action} className="finance-form">
     <label>Description<input name="description" required minLength={2} maxLength={240} placeholder="Monthly software subscription" /></label>
     <div className="finance-form-row"><label>Category<select name="category" defaultValue="software">{expenseCategories.map((category) => <option key={category} value={category}>{expenseCategoryLabels[category]}</option>)}</select></label><label>Amount<input name="amount" type="number" min="0.01" step="0.01" required /></label></div>

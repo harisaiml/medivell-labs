@@ -6,8 +6,7 @@ import { assertModelCapability, capabilitySource } from "@/lib/ai/capabilities";
 import { createClient } from "@/lib/supabase/server";
 import { aiConfigFormSchema, ownerBudgetFormSchema, workspaceProfileSchema } from "./domain";
 
-export type SettingsActionState = { error: string | null; success: string | null };
-export const initialSettingsActionState: SettingsActionState = { error: null, success: null };
+type SettingsActionState = import("@/lib/form-action-state").FormActionState;
 
 function field(formData: FormData, key: string) {
   const value = formData.get(key);

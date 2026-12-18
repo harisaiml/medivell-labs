@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { initialWorkflowActionState, uploadWorkflowAssetAction } from "../hub-actions";
+import { initialFormActionState } from "@/lib/form-action-state";
+import { uploadWorkflowAssetAction } from "../hub-actions";
 
 export function WorkflowUploadForm() {
-  const [state, action, pending] = useActionState(uploadWorkflowAssetAction, initialWorkflowActionState);
+  const [state, action, pending] = useActionState(uploadWorkflowAssetAction, initialFormActionState);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state.success) formRef.current?.reset(); }, [state.success]);
   return <form ref={formRef} className="workflow-upload-form" action={action}>

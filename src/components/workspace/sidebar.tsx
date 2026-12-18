@@ -10,6 +10,7 @@ function NavigationIcon({ name }: { name: (typeof modules)[number]["icon"] }) {
   switch (name) {
     case "overview": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>;
     case "crm": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5M8 10h5M10.5 7.5v5" /></svg>;
+    case "lead-magnets": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="M5 3.5h9l5 5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" /><path d="M14 3.5V9h5M8.5 13h7M8.5 16.5h7" /></svg>;
     case "clients": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><circle cx="9" cy="8" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a4.5 4.5 0 0 1 3.5 4.4" /></svg>;
     case "projects": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="8" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" /></svg>;
     case "finance": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="M12 2v20M18 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6" /></svg>;

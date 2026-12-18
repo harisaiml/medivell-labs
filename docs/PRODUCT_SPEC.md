@@ -11,6 +11,7 @@ Private workspace for the Medivell Labs owner. AgencyOS manages sales, clients, 
 - Finance: invoices, manual payments, expenses, receivables, and profit
 - Website & pages: owner-only tracking for externally hosted website and landing pages; no built-in page editor or publishing in the initial release
 - AI Workflows hub for sticky-note ideas and private automation export files, with optional read-only n8n activity
+- Lead Magnets private owner library for campaign guides, checklists, templates, and other supported document files
 - Business intelligence at `/business-analytics` (cash movement and current pipeline); AI usage reporting at `/analytics`
 - Workspace settings
 

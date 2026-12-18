@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { archiveWebsitePageSchema, createWebsitePageSchema, updateWebsitePageSchema } from "./domain";
 
-export type WebsitePageActionState = { error: string | null; success: string | null };
-export const initialWebsitePageActionState: WebsitePageActionState = { error: null, success: null };
+type WebsitePageActionState = import("@/lib/form-action-state").FormActionState;
 
 function formText(formData: FormData, key: string) {
   const value = formData.get(key);

@@ -4,7 +4,8 @@ import { useActionState, useState } from "react";
 import { getAvailableModels } from "@/lib/ai/capabilities";
 import type { AiAgentKey, AiProviderId } from "@/lib/ai/types";
 import type { Database } from "@/lib/supabase/database.types";
-import { initialSettingsActionState, saveAiConfigAction, saveOwnerBudgetAction } from "../actions";
+import { initialFormActionState } from "@/lib/form-action-state";
+import { saveAiConfigAction, saveOwnerBudgetAction } from "../actions";
 
 type AiConfig = Database["public"]["Tables"]["ai_agent_configs"]["Row"];
 type OwnerBudget = Database["public"]["Tables"]["ai_owner_budgets"]["Row"];
@@ -33,7 +34,7 @@ function ActionMessage({ state }: { state: { error: string | null; success: stri
 function AiConfigCard({ agentKey, config, providerKeys }: { agentKey: AiAgentKey; config: AiConfig | null; providerKeys: { openai: boolean; gemini: boolean } }) {
   const [provider, setProvider] = useState<AiProviderId | "">(config?.provider ?? "");
   const [model, setModel] = useState(config?.model_id ?? "");
-  const [state, action, pending] = useActionState(saveAiConfigAction, initialSettingsActionState);
+  const [state, action, pending] = useActionState(saveAiConfigAction, initialFormActionState);
   const models = provider ? getAvailableModels(provider) : [];
   const keyStatus = provider ? providerKeys[provider] : null;
 
@@ -101,7 +102,7 @@ function AiConfigCard({ agentKey, config, providerKeys }: { agentKey: AiAgentKey
 }
 
 function OwnerBudgetForm({ budget }: { budget: OwnerBudget | null }) {
-  const [state, action, pending] = useActionState(saveOwnerBudgetAction, initialSettingsActionState);
+  const [state, action, pending] = useActionState(saveOwnerBudgetAction, initialFormActionState);
   return <article className="ai-settings-card">
     <header className="ai-settings-card-heading"><div><p className="ai-settings-kicker">GLOBAL GUARDRAIL</p><h3>Owner spend limits</h3></div></header>
     <p className="ai-settings-help">These limits apply across all configuration slots. Leave a field blank to leave that period uncapped.</p>

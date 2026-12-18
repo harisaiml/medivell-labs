@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+import { initialFormActionState } from "@/lib/form-action-state";
 import {
-  convertWonDealAction, initialClientActionState, toggleOnboardingItemAction, updateClientStatusAction,
+  convertWonDealAction, toggleOnboardingItemAction, updateClientStatusAction,
 } from "../actions";
 import { clientStatuses, clientStatusLabels } from "../domain";
 
@@ -13,7 +14,7 @@ function ActionMessage({ state }: { state: { error: string | null; success: stri
 }
 
 export function ConvertDealForm({ dealId }: { dealId: string }) {
-  const [state, action, pending] = useActionState(convertWonDealAction, initialClientActionState);
+  const [state, action, pending] = useActionState(convertWonDealAction, initialFormActionState);
   return (
     <form action={action} className="client-convert-form">
       <input type="hidden" name="dealId" value={dealId} />
@@ -24,7 +25,7 @@ export function ConvertDealForm({ dealId }: { dealId: string }) {
 }
 
 export function ClientStatusForm({ clientId, status }: { clientId: string; status: (typeof clientStatuses)[number] }) {
-  const [state, action, pending] = useActionState(updateClientStatusAction, initialClientActionState);
+  const [state, action, pending] = useActionState(updateClientStatusAction, initialFormActionState);
   return (
     <form action={action} className="client-status-form">
       <input type="hidden" name="clientId" value={clientId} />
@@ -38,7 +39,7 @@ export function ClientStatusForm({ clientId, status }: { clientId: string; statu
 }
 
 export function OnboardingItemForm({ clientId, itemId, completed, title }: { clientId: string; itemId: string; completed: boolean; title: string }) {
-  const [state, action, pending] = useActionState(toggleOnboardingItemAction, initialClientActionState);
+  const [state, action, pending] = useActionState(toggleOnboardingItemAction, initialFormActionState);
   return (
     <form action={action} className={`client-checklist-item${completed ? " completed" : ""}`}>
       <input type="hidden" name="clientId" value={clientId} />

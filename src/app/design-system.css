@@ -8,7 +8,7 @@ button,input,select,textarea{font-family:var(--font-sans),Inter,ui-sans-serif,sy
 .brand-mark span{color:#aa0003}
 .brand-copy strong{color:var(--paper);font-family:var(--font-display),sans-serif;font-size:15px;letter-spacing:-.035em}
 .brand-copy small{color:#8c8b92;font-family:var(--font-mono),monospace;font-size:8px;letter-spacing:.7px}
-.nav-groups{display:grid;gap:24px}
+.nav-groups{display:grid;flex:1;gap:24px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#454348 transparent;scrollbar-width:thin}
 .nav-caption,.eyebrow{font-family:var(--font-mono),monospace;font-size:10px;letter-spacing:.12em}
 .nav-caption{padding:0 10px;margin:0 0 9px;color:#8f8f96;text-transform:uppercase}
 .nav-list{gap:4px}

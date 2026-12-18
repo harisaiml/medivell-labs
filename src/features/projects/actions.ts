@@ -7,8 +7,7 @@ import {
   updateProjectStatusSchema, updateTaskStatusSchema,
 } from "./domain";
 
-export type ProjectActionState = { error: string | null; success: string | null };
-export const initialProjectActionState: ProjectActionState = { error: null, success: null };
+type ProjectActionState = import("@/lib/form-action-state").FormActionState;
 
 function formText(formData: FormData, key: string) {
   const value = formData.get(key);

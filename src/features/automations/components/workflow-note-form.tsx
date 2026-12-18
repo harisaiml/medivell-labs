@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { initialWorkflowActionState, saveWorkflowNoteAction } from "../hub-actions";
+import { initialFormActionState } from "@/lib/form-action-state";
+import { saveWorkflowNoteAction } from "../hub-actions";
 
 export function WorkflowNoteForm() {
-  const [state, action, pending] = useActionState(saveWorkflowNoteAction, initialWorkflowActionState);
+  const [state, action, pending] = useActionState(saveWorkflowNoteAction, initialFormActionState);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state.success) formRef.current?.reset(); }, [state.success]);
   return <form ref={formRef} className="workflow-note-form" action={action}>

@@ -4,10 +4,13 @@
 - Supabase Auth with cookie-backed server sessions through `@supabase/ssr`.
 - Supabase PostgreSQL is the source of truth. Every schema change uses a checked-in SQL migration.
 - Server Actions / Route Handlers validate untrusted input with Zod.
+- Files marked `"use server"` export async functions only at runtime; shared action state and other values live in ordinary modules.
 - Exposed tables use owner-scoped Row Level Security. Service-role credentials are server-only and reserved for explicit administrative work.
 - Supabase Storage holds files; metadata and ownership live in PostgreSQL.
 - AI Workflows stores owner notes and private workflow files in Supabase; an optional read-only n8n panel reports workflow activity.
 - Feature code stays under `src/features`; shared UI and server utilities stay under `src/components` and `src/lib`.
+
+`/lead-magnets` stores owner-only campaign documents in a private Supabase Storage bucket with metadata in PostgreSQL. Uploads use a bounded extension/MIME allowlist and 20 MB limit; downloads are short-lived and force attachments.
 
 Keep the first release as one Next.js application and one Supabase project. Add infrastructure only for a documented product requirement.
 

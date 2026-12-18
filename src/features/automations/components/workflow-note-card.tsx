@@ -1,12 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
-import { deleteWorkflowNoteAction, initialWorkflowActionState, saveWorkflowNoteAction } from "../hub-actions";
+import { initialFormActionState } from "@/lib/form-action-state";
+import { deleteWorkflowNoteAction, saveWorkflowNoteAction } from "../hub-actions";
 import type { WorkflowNote } from "../hub-domain";
 
 export function WorkflowNoteCard({ note }: { note: WorkflowNote }) {
-  const [saveState, saveAction, saving] = useActionState(saveWorkflowNoteAction, initialWorkflowActionState);
-  const [deleteState, deleteAction, deleting] = useActionState(deleteWorkflowNoteAction, initialWorkflowActionState);
+  const [saveState, saveAction, saving] = useActionState(saveWorkflowNoteAction, initialFormActionState);
+  const [deleteState, deleteAction, deleting] = useActionState(deleteWorkflowNoteAction, initialFormActionState);
   return <article className={`workflow-sticky workflow-sticky-${note.color}`}>
     <form action={saveAction} className="workflow-sticky-edit">
       <input type="hidden" name="id" value={note.id} />

@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { initialFormActionState } from "@/lib/form-action-state";
 import {
-  createMilestoneAction, createProjectAction, createTaskAction, initialProjectActionState,
+  createMilestoneAction, createProjectAction, createTaskAction,
   toggleMilestoneAction, updateProjectStatusAction, updateTaskStatusAction,
 } from "../actions";
 import { projectStatuses, projectStatusLabels, projectTemplates, taskPriorities, taskPriorityLabels, taskStatuses, taskStatusLabels } from "../domain";
@@ -17,7 +18,7 @@ function ActionMessage({ state }: { state: { error: string | null; success: stri
 }
 
 export function CreateProjectForm({ clients }: { clients: ClientOption[] }) {
-  const [state, action, pending] = useActionState(createProjectAction, initialProjectActionState);
+  const [state, action, pending] = useActionState(createProjectAction, initialFormActionState);
   const [templateKey, setTemplateKey] = useState<(typeof projectTemplates)[number]["key"]>("blank");
   const selectedTemplate = projectTemplates.find((template) => template.key === templateKey) ?? projectTemplates[0];
   return (
@@ -36,7 +37,7 @@ export function CreateProjectForm({ clients }: { clients: ClientOption[] }) {
 }
 
 export function ProjectStatusForm({ projectId, status }: { projectId: string; status: (typeof projectStatuses)[number] }) {
-  const [state, action, pending] = useActionState(updateProjectStatusAction, initialProjectActionState);
+  const [state, action, pending] = useActionState(updateProjectStatusAction, initialFormActionState);
   return (
     <form action={action} className="project-status-form">
       <input type="hidden" name="projectId" value={projectId} />
@@ -50,7 +51,7 @@ export function ProjectStatusForm({ projectId, status }: { projectId: string; st
 }
 
 export function CreateMilestoneForm({ projectId }: { projectId: string }) {
-  const [state, action, pending] = useActionState(createMilestoneAction, initialProjectActionState);
+  const [state, action, pending] = useActionState(createMilestoneAction, initialFormActionState);
   return (
     <form action={action} className="project-form project-inline-form">
       <input type="hidden" name="projectId" value={projectId} />
@@ -64,7 +65,7 @@ export function CreateMilestoneForm({ projectId }: { projectId: string }) {
 }
 
 export function ToggleMilestoneForm({ projectId, milestoneId, completed, title }: { projectId: string; milestoneId: string; completed: boolean; title: string }) {
-  const [state, action, pending] = useActionState(toggleMilestoneAction, initialProjectActionState);
+  const [state, action, pending] = useActionState(toggleMilestoneAction, initialFormActionState);
   return (
     <form action={action} className="project-milestone-toggle">
       <input type="hidden" name="projectId" value={projectId} />
@@ -77,7 +78,7 @@ export function ToggleMilestoneForm({ projectId, milestoneId, completed, title }
 }
 
 export function CreateTaskForm({ projectId, milestones }: { projectId: string; milestones: MilestoneOption[] }) {
-  const [state, action, pending] = useActionState(createTaskAction, initialProjectActionState);
+  const [state, action, pending] = useActionState(createTaskAction, initialFormActionState);
   return (
     <form action={action} className="project-form project-task-form">
       <input type="hidden" name="projectId" value={projectId} />
@@ -93,7 +94,7 @@ export function CreateTaskForm({ projectId, milestones }: { projectId: string; m
 }
 
 export function TaskStatusForm({ projectId, taskId, status }: { projectId: string; taskId: string; status: (typeof taskStatuses)[number] }) {
-  const [state, action, pending] = useActionState(updateTaskStatusAction, initialProjectActionState);
+  const [state, action, pending] = useActionState(updateTaskStatusAction, initialFormActionState);
   return (
     <form action={action} className="project-task-status-form">
       <input type="hidden" name="projectId" value={projectId} />

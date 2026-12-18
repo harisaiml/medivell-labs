@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createExpenseSchema, createInvoiceSchema, recordPaymentSchema } from "./domain";
 
-export type FinanceActionState = { error: string | null; success: string | null };
-export const initialFinanceActionState: FinanceActionState = { error: null, success: null };
+type FinanceActionState = import("@/lib/form-action-state").FormActionState;
 
 function formText(formData: FormData, key: string) {
   const value = formData.get(key);

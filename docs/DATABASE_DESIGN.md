@@ -30,3 +30,7 @@
 ## Finance migration
 
 `20261215000000_finance.sql` adds owner-scoped `invoices`, `invoice_items`, `payments`, and `expenses`. Invoices reference clients through composite owner foreign keys; items and payments reference invoices with owner-scoped composite foreign keys. Monetary values retain a supported ISO currency code and must not be aggregated across currencies. Invoice items and manual payments are created through narrowly granted security-definer RPCs with a fixed search path, explicit `auth.uid()` checks, row locking for balance validation, and public/anonymous execution revoked. Direct table access is read-only for invoices, items, and payments; expenses allow owner-scoped inserts. No hard deletes are granted.
+
+## Lead Magnets migration
+
+`20261218140134_lead_magnets.sql` adds the owner-scoped `lead_magnets` file metadata table and a separate private `agency-lead-magnets` Supabase Storage bucket. RLS and storage policies bind all reads, inserts, and deletes to the authenticated owner. The library accepts an allowlist of document, spreadsheet, presentation, text, data, HTML, and raster-image formats up to 20 MB. Download links are short-lived and force attachment downloads; files are never rendered, executed, or published by AgencyOS.

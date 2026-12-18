@@ -2,13 +2,14 @@
 
 import { useActionState } from "react";
 import type { Database } from "@/lib/supabase/database.types";
-import { initialSettingsActionState, saveWorkspaceProfileAction } from "../actions";
+import { initialFormActionState } from "@/lib/form-action-state";
+import { saveWorkspaceProfileAction } from "../actions";
 import { profileCurrencies } from "../domain";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 export function WorkspaceProfileSettings({ profile, email }: { profile: Pick<Profile, "full_name" | "currency_code" | "timezone">; email: string | null }) {
-  const [state, action, pending] = useActionState(saveWorkspaceProfileAction, initialSettingsActionState);
+  const [state, action, pending] = useActionState(saveWorkspaceProfileAction, initialFormActionState);
   return <section className="workspace-profile-settings" aria-labelledby="workspace-profile-title">
     <header className="workspace-profile-heading"><div><p className="ai-settings-kicker">PRIVATE WORKSPACE</p><h2 id="workspace-profile-title">Workspace profile</h2><p>Set the owner name and defaults used across Medivell Labs.</p></div></header>
     <article className="ai-settings-card">

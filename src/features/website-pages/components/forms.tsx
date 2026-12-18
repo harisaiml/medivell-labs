@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+import { initialFormActionState } from "@/lib/form-action-state";
 import {
-  archiveWebsitePageAction, createWebsitePageAction, initialWebsitePageActionState, updateWebsitePageAction,
+  archiveWebsitePageAction, createWebsitePageAction, updateWebsitePageAction,
 } from "../actions";
 import { websitePageStatuses, websitePageStatusLabels, websitePageTypes, websitePageTypeLabels } from "../domain";
 import type { Database } from "@/lib/supabase/database.types";
@@ -17,7 +18,7 @@ function Message({ state }: { state: { error: string | null; success: string | n
 }
 
 export function WebsitePageForm({ page }: { page?: Page }) {
-  const [state, action, pending] = useActionState(page ? updateWebsitePageAction : createWebsitePageAction, initialWebsitePageActionState);
+  const [state, action, pending] = useActionState(page ? updateWebsitePageAction : createWebsitePageAction, initialFormActionState);
   const values: FormValues = page ?? { name: "", url: "", page_type: "website", status: "draft", campaign: null, notes: null, last_reviewed_on: null };
   return <form className="website-page-form" action={action}>
     {page && <input type="hidden" name="id" value={page.id} />}
@@ -35,6 +36,6 @@ export function WebsitePageForm({ page }: { page?: Page }) {
 }
 
 export function ArchiveWebsitePageForm({ id }: { id: string }) {
-  const [state, action, pending] = useActionState(archiveWebsitePageAction, initialWebsitePageActionState);
+  const [state, action, pending] = useActionState(archiveWebsitePageAction, initialFormActionState);
   return <form action={action} className="website-archive-form"><input type="hidden" name="id" value={id} /><button className="crm-button compact" type="submit" disabled={pending}>{pending ? "Archiving…" : "Archive"}</button><Message state={state} /></form>;
 }

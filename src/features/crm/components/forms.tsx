@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { initialFormActionState } from "@/lib/form-action-state";
 import {
   addActivityAction, addFollowUpAction, completeFollowUpAction, createDealAction,
-  createLeadAction, initialActionState, updateDealStageAction, updateLeadAction,
+  createLeadAction, updateDealStageAction, updateLeadAction,
   updateLeadStatusAction,
 } from "../actions";
 import {
@@ -44,7 +45,7 @@ function LeadFields({ lead, contact }: { lead?: Lead; contact?: Contact }) {
 }
 
 export function LeadForm({ lead, contact }: { lead?: Lead; contact?: Contact }) {
-  const [state, action, pending] = useActionState(lead ? updateLeadAction : createLeadAction, initialActionState);
+  const [state, action, pending] = useActionState(lead ? updateLeadAction : createLeadAction, initialFormActionState);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state.success) formRef.current?.reset(); }, [state]);
   return (
@@ -61,12 +62,12 @@ export function LeadForm({ lead, contact }: { lead?: Lead; contact?: Contact }) 
 }
 
 export function LeadStatusForm({ leadId, status }: { leadId: string; status: LeadStatus }) {
-  const [state, action, pending] = useActionState(updateLeadStatusAction, initialActionState);
+  const [state, action, pending] = useActionState(updateLeadStatusAction, initialFormActionState);
   return <form action={action} className="inline-form"><input type="hidden" name="leadId" value={leadId} /><label className="sr-only" htmlFor={`lead-status-${leadId}`}>Lead status</label><select id={`lead-status-${leadId}`} name="leadStatus" defaultValue={status} disabled={pending} onChange={(event) => event.currentTarget.form?.requestSubmit()}>{leadStatuses.map((item) => <option key={item} value={item}>{leadStatusLabels[item]}</option>)}</select><ActionMessage state={state} /></form>;
 }
 
 export function DealForm({ leads }: { leads: Lead[] }) {
-  const [state, action, pending] = useActionState(createDealAction, initialActionState);
+  const [state, action, pending] = useActionState(createDealAction, initialFormActionState);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state.success) formRef.current?.reset(); }, [state]);
   return (
@@ -90,13 +91,13 @@ export function DealForm({ leads }: { leads: Lead[] }) {
 }
 
 export function DealStageForm({ dealId, stage }: { dealId: string; stage: DealStage }) {
-  const [state, action, pending] = useActionState(updateDealStageAction, initialActionState);
+  const [state, action, pending] = useActionState(updateDealStageAction, initialFormActionState);
   return <form action={action} className="inline-form"><input type="hidden" name="dealId" value={dealId} /><label className="sr-only" htmlFor={`deal-stage-${dealId}`}>Move deal to stage</label><select id={`deal-stage-${dealId}`} name="stage" defaultValue={stage} disabled={pending} onChange={(event) => event.currentTarget.form?.requestSubmit()}>{dealStages.map((item) => <option key={item} value={item}>{dealStageLabels[item]}</option>)}</select><ActionMessage state={state} /></form>;
 }
 
 export function LeadActivityForms({ leads }: { leads: Lead[] }) {
-  const [activityState, activityAction, activityPending] = useActionState(addActivityAction, initialActionState);
-  const [followUpState, followUpAction, followUpPending] = useActionState(addFollowUpAction, initialActionState);
+  const [activityState, activityAction, activityPending] = useActionState(addActivityAction, initialFormActionState);
+  const [followUpState, followUpAction, followUpPending] = useActionState(addFollowUpAction, initialFormActionState);
   const activityRef = useRef<HTMLFormElement>(null);
   const followUpRef = useRef<HTMLFormElement>(null);
   useEffect(() => { if (activityState.success) activityRef.current?.reset(); }, [activityState]);
@@ -128,6 +129,6 @@ export function LeadActivityForms({ leads }: { leads: Lead[] }) {
 }
 
 export function CompleteFollowUpForm({ followUpId }: { followUpId: string }) {
-  const [state, action, pending] = useActionState(completeFollowUpAction, initialActionState);
+  const [state, action, pending] = useActionState(completeFollowUpAction, initialFormActionState);
   return <form action={action} className="inline-form"><input type="hidden" name="followUpId" value={followUpId} /><button className="crm-button secondary compact" type="submit" disabled={pending}>{pending ? "Saving…" : "Mark done"}</button>{state.error && <ActionMessage state={state} />}</form>;
 }

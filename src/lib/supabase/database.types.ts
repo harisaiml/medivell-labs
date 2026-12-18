@@ -15,6 +15,7 @@ type AiProvider = "openai" | "gemini";
 type AiApprovalStatus = "pending" | "approved" | "denied" | "expired" | "executed";
 type WebsitePageType = "website" | "landing_page";
 type WebsitePageStatus = "draft" | "published" | "archived";
+type LeadMagnetFormat = "pdf" | "doc" | "docx" | "odt" | "rtf" | "txt" | "md" | "csv" | "xls" | "xlsx" | "ods" | "ppt" | "pptx" | "odp" | "json" | "xml" | "yaml" | "yml" | "html" | "htm" | "jpg" | "jpeg" | "png" | "gif" | "webp" | "avif" | "bmp";
 type LeadFields = {
   company_name: string; website: string | null; linkedin_url: string | null; instagram_url: string | null;
   other_social_url: string | null; country: string | null; location: string | null; industry: string | null;
@@ -158,6 +159,11 @@ export interface Database {
       workflow_assets: Table<
         { id: string; owner_id: string; display_name: string; platform: "n8n" | "make" | "zapier" | "other"; description: string | null; original_filename: string; file_format: "json" | "yaml" | "yml" | "md" | "txt"; content_type: string; storage_path: string; size_bytes: number; sha256: string; created_at: string },
         { owner_id: string; display_name: string; platform: "n8n" | "make" | "zapier" | "other"; description?: string | null; original_filename: string; file_format: "json" | "yaml" | "yml" | "md" | "txt"; content_type: string; storage_path: string; size_bytes: number; sha256: string; id?: string; created_at?: string },
+        never
+      >;
+      lead_magnets: Table<
+        { id: string; owner_id: string; title: string; description: string | null; original_filename: string; file_format: LeadMagnetFormat; content_type: string; storage_path: string; size_bytes: number; sha256: string; created_at: string },
+        { owner_id: string; title: string; description?: string | null; original_filename: string; file_format: LeadMagnetFormat; content_type: string; storage_path: string; size_bytes: number; sha256: string; id?: string; created_at?: string },
         never
       >;
     };

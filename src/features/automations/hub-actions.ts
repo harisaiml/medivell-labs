@@ -15,8 +15,7 @@ const mimeByFormat = {
   txt: "text/plain",
 } as const;
 
-export type WorkflowActionState = { error: string | null; success: string | null };
-export const initialWorkflowActionState: WorkflowActionState = { error: null, success: null };
+type WorkflowActionState = import("@/lib/form-action-state").FormActionState;
 
 function textField(formData: FormData, key: string) {
   const value = formData.get(key);

@@ -7,8 +7,7 @@ import {
   followUpIdSchema, leadFormSchema, leadStatusSchema, updateLeadFormSchema,
 } from "./domain";
 
-export type ActionState = { error: string | null; success: string | null };
-export const initialActionState: ActionState = { error: null, success: null };
+type ActionState = import("@/lib/form-action-state").FormActionState;
 
 function text(formData: FormData, key: string): string {
   const value = formData.get(key);
