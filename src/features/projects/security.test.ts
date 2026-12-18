@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261214000000_project_delivery.sql"), "utf8");
+const templateMigration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261218122755_project_templates.sql"), "utf8");
 const tables = ["projects", "project_milestones", "tasks"];
 
 describe("project delivery security migration", () => {
@@ -25,5 +26,20 @@ describe("project delivery security migration", () => {
     expect(migration).toMatch(/grant select, insert, update on public\.projects, public\.project_milestones, public\.tasks to authenticated/i);
     expect(migration).not.toMatch(/grant\s+delete\s+on\s+public\./i);
     expect(migration).not.toMatch(/security\s+definer/i);
+  });
+
+  it("creates projects and fixed template checklists through an owner-scoped invoker RPC", () => {
+    expect(templateMigration).toMatch(/create or replace function public\.create_project_from_template/i);
+    expect(templateMigration).toMatch(/security invoker\s+set search_path = ''/i);
+    expect(templateMigration).toMatch(/select auth\.uid\(\)/i);
+    expect(templateMigration).toMatch(/c\.id = p_client_id and c\.owner_id = v_owner_id/i);
+    expect(templateMigration).toMatch(/when 'website_landing_page'/i);
+    expect(templateMigration).toMatch(/when 'brand_identity'/i);
+    expect(templateMigration).toMatch(/when 'ai_workflow_delivery'/i);
+    expect(templateMigration).toMatch(/insert into public\.project_milestones/i);
+    expect(templateMigration).toMatch(/insert into public\.tasks/i);
+    expect(templateMigration).toMatch(/revoke all on function public\.create_project_from_template\([^;]+ from public, anon, authenticated/i);
+    expect(templateMigration).toMatch(/grant execute on function public\.create_project_from_template\([^;]+ to authenticated/i);
+    expect(templateMigration).not.toMatch(/security\s+definer/i);
   });
 });

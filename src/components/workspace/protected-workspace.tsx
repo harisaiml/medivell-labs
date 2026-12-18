@@ -15,7 +15,7 @@ export async function ProtectedWorkspace({ children }: Readonly<{ children: Reac
       <Sidebar />
       <div className="workspace-main">
         <header className="topbar">
-          <p className="breadcrumbs">Medivell Labs <span aria-hidden="true"> / </span><strong>AgencyOS</strong></p>
+          <div className="topbar-heading"><p className="topbar-kicker">MEDIVELL LABS <span aria-hidden="true">/</span> OWNER WORKSPACE</p><p className="breadcrumbs"><strong>Operations, made visible.</strong></p></div>
           <SignOutForm email={user.email ?? "Owner"} />
         </header>
         <main className="content">{children}</main>
