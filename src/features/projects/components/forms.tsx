@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   createMilestoneAction, createProjectAction, createTaskAction, initialProjectActionState,
   toggleMilestoneAction, updateProjectStatusAction, updateTaskStatusAction,
 } from "../actions";
-import { projectStatuses, projectStatusLabels, taskPriorities, taskPriorityLabels, taskStatuses, taskStatusLabels } from "../domain";
+import { projectStatuses, projectStatusLabels, projectTemplates, taskPriorities, taskPriorityLabels, taskStatuses, taskStatusLabels } from "../domain";
 
 type ClientOption = { id: string; company_name: string };
 type MilestoneOption = { id: string; title: string };
@@ -18,11 +18,15 @@ function ActionMessage({ state }: { state: { error: string | null; success: stri
 
 export function CreateProjectForm({ clients }: { clients: ClientOption[] }) {
   const [state, action, pending] = useActionState(createProjectAction, initialProjectActionState);
+  const [templateKey, setTemplateKey] = useState<(typeof projectTemplates)[number]["key"]>("blank");
+  const selectedTemplate = projectTemplates.find((template) => template.key === templateKey) ?? projectTemplates[0];
   return (
     <form action={action} className="project-form project-create-form">
       <label>Client<select name="clientId" required defaultValue=""><option value="" disabled>Select a client</option>{clients.map((client) => <option key={client.id} value={client.id}>{client.company_name}</option>)}</select></label>
       <label>Project name<input name="name" required minLength={2} maxLength={160} placeholder="Website refresh" /></label>
       <label>Description<textarea name="description" rows={2} maxLength={3000} placeholder="What will be delivered?" /></label>
+      <label>Project starter<select name="templateKey" value={templateKey} onChange={(event) => setTemplateKey(event.currentTarget.value as typeof templateKey)}>{projectTemplates.map((template) => <option key={template.key} value={template.key}>{template.name}</option>)}</select></label>
+      <div className="project-template-preview" aria-live="polite"><p>{selectedTemplate.description}</p>{selectedTemplate.milestones.length > 0 && <ul>{selectedTemplate.milestones.map((milestone) => <li key={milestone.title}><strong>{milestone.title}</strong><span>{milestone.tasks.join(" · ")}</span></li>)}</ul>}</div>
       <div className="project-form-row"><label>Start date<input type="date" name="startsOn" /></label><label>Due date<input type="date" name="dueOn" /></label></div>
       <button className="crm-button primary" type="submit" disabled={pending || clients.length === 0}>{pending ? "Creating…" : "Create project"}</button>
       {!clients.length && <p className="project-form-note">Add a client before creating a project.</p>}
