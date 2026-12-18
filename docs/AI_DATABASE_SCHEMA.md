@@ -1,6 +1,6 @@
 # Proposed AI database schema
 
-**Status:** gateway foundation and owner AI settings are implemented and applied. The owner-only AI usage dashboard reads bounded usage, run, and reservation records from the existing schema; it adds no tables. The gateway tables are in `20261215044852_ai_gateway.sql`; provider pricing fields and the configuration-returning `start_ai_run` function are in `20261215054825_ai_provider_settings.sql`. Workflow hub notes and private workflow-file metadata are in `20261215105555_workflow_notes_and_assets.sql`. Agent approval requests, AI artifacts, events, and memories remain design only.
+**Status:** gateway, provider settings, owner AI usage dashboard, safety records/artifacts, Research, Planning, and Lead Discovery approval infrastructure are implemented. Gateway tables are in `20261215044852_ai_gateway.sql`; provider pricing fields are in `20261215054825_ai_provider_settings.sql`; safety records and private artifact storage are in `20261216121223_ai_safety_foundation.sql`; exact-batch task approvals are in `20261218052031_planning_approved_task_batches.sql`; Lead Discovery's one-time CRM import RPC is in `20261218062757_lead_discovery_import.sql`. Persistent AI memory remains design-only.
 
 ## Design rules
 
@@ -56,9 +56,10 @@ One row per provider attempt/response, including retries as separate attempts.
 
 Human gate for a proposed action.
 
-- `id`, `owner_id`, `run_id`, tool/action name, proposed target IDs, canonical argument hash, concise redacted preview, `status` (`pending`, `approved`, `denied`, `expired`, `executed`, `invalidated`).
+- `id`, `owner_id`, `run_id`, tool/action name, proposed target IDs, canonical argument hash, concise redacted preview, and `status` (`pending`, `approved`, `denied`, `expired`, `executed`).
 - Created/expiry/decision/execution timestamps, idempotency key, and result reference.
 - Approval is owner-visible, one-use, expiring, and bound to the exact arguments and current record versions. The execution service rechecks all state and ownership.
+- Planning and Lead Discovery store a bounded exact JSON proposal payload alongside the digest. Their fixed-search-path RPCs revalidate owner, action, status, expiry, digest, and targets before one transaction and mark successful approvals `executed`.
 
 ### `ai_artifacts`
 
@@ -81,4 +82,7 @@ The server creates run and usage metadata after authentication. For the first ve
 
 Long-running n8n callbacks use a random, expiring correlation token or an HMAC-signed request bound to `run_id`, timestamp, nonce, and payload hash. Store only its digest where persisted, compare in constant time, reject replay, and never accept a callback-supplied owner. Consider an `ai_agent_runs` status transition RPC with a fixed search path, explicit run-owner validation, and a narrowly granted execute role.
 
-The gateway and provider-settings migrations are applied and verified against the Supabase migration ledger. Any later AI schema (such as approvals, artifacts, events, or memories) remains design-only until its feature plan is approved.
+The gateway, provider-settings, safety foundation, task approval, and lead import migrations are applied and verified against the configured Supabase migration ledger. Persistent memories remain design-only until their feature plan is approved.
+# AI safety foundation schema
+
+The safety migration adds owner-linked `ai_run_events`, `ai_approval_requests`, `ai_artifacts`, and `ai_handoff_callbacks`. Each run record uses a composite `(run_id, owner_id)` foreign key. RLS is enabled on every table; callback tokens are not selectable by client roles. `decide_ai_approval` permits one owner decision before expiry. `receive_ai_handoff_callback` atomically consumes a hashed one-use token and inserts only a receipt event. The `ai-private-artifacts` Storage bucket is private and restricted to owner-prefixed object paths. Signed handoff envelope creation records an issuance event but never executes or posts a workflow. Planning task creation and Lead Discovery CRM imports use separate RPCs bound to exact, owner-approved payloads.

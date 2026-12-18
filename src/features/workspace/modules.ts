@@ -1,12 +1,18 @@
 export const modules = [
-  { href: "/dashboard", label: "Overview", icon: "⌂" },
-  { href: "/crm", label: "Sales CRM", icon: "◎" },
-  { href: "/clients", label: "Clients", icon: "◉" },
-  { href: "/projects", label: "Projects", icon: "▦" },
-  { href: "/finance", label: "Finance", icon: "＄" },
-  { href: "/automations", label: "AI Workflows", icon: "✳" },
-  { href: "/analytics", label: "Analytics", icon: "⌁" },
-  { href: "/settings", label: "Settings", icon: "⚙" },
+  { href: "/dashboard", label: "Overview", icon: "overview", group: "Workspace" },
+  { href: "/crm", label: "Sales CRM", icon: "crm", group: "Workspace" },
+  { href: "/clients", label: "Clients", icon: "clients", group: "Workspace" },
+  { href: "/projects", label: "Projects", icon: "projects", group: "Workspace" },
+  { href: "/finance", label: "Finance", icon: "finance", group: "Workspace" },
+  { href: "/website-pages", label: "Website & Pages", icon: "website", group: "Workspace" },
+  { href: "/automations", label: "AI Workflows", icon: "workflows", group: "Workspace" },
+  { href: "/assistant", label: "Assistant", icon: "assistant", group: "Intelligence" },
+  { href: "/research", label: "Research", icon: "research", group: "Intelligence" },
+  { href: "/planning", label: "Planning Agent", icon: "planning", group: "Intelligence" },
+  { href: "/lead-discovery", label: "Lead Discovery", icon: "lead-discovery", group: "Intelligence" },
+  { href: "/analytics", label: "AI Usage", icon: "analytics", group: "Intelligence" },
+  { href: "/business-analytics", label: "Business Analytics", icon: "analytics", group: "Intelligence" },
+  { href: "/settings", label: "Settings", icon: "settings", group: "Workspace" },
 ] as const;
 
 export const modulePages: Record<string, { title: string; description: string; next: string }> = {

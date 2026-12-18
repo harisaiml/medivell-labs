@@ -29,11 +29,12 @@ describe("finance security migration", () => {
     expect(migration).not.toMatch(/grant\s+delete\s+on\s+public\./i);
     expect(migration).not.toMatch(/security\s+definer[\s\S]{0,120}set search_path\s*=\s*public/i);
   });
-  it("paginates only invoice items and payments owned by the session user for displayed invoices", () => {
+  it("loads complete invoice detail only for owned invoices and hides totals on incomplete reads", () => {
     expect(queries).toMatch(/\.eq\("owner_id", user\.id\)[\s\S]*?\.limit\(200\)/);
-    expect(queries.match(/\.eq\("owner_id", ownerId\)\s*\.in\("invoice_id", ids\)/g)).toHaveLength(2);
-    expect(queries).toMatch(/select\("\*", \{ count: "exact" \}\)/);
-    expect(queries).toMatch(/readAllPages<Item>/);
-    expect(queries).toMatch(/readAllPages<Payment>/);
+    expect(queries.match(/\.eq\("owner_id", user\.id\)\.in\("invoice_id", invoiceIds\)/g)).toHaveLength(2);
+    expect(queries).toMatch(/loadAllPages<Item>/);
+    expect(queries).toMatch(/loadAllPages<Payment>/);
+    expect(queries).toMatch(/items === null \|\| payments === null \|\| expenseCountResult === null/);
+    expect(queries).toMatch(/visitAllPages<Pick<Expense, "amount" \| "currency_code">>/);
   });
 });

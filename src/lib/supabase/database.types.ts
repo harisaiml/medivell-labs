@@ -12,6 +12,9 @@ type PaymentMethod = "bank_transfer" | "cash" | "card" | "other";
 type ExpenseCategory = "software" | "contractor" | "marketing" | "operations" | "travel" | "other";
 type AiAgentKey = "research" | "planning" | "lead_discovery" | "assistant";
 type AiProvider = "openai" | "gemini";
+type AiApprovalStatus = "pending" | "approved" | "denied" | "expired" | "executed";
+type WebsitePageType = "website" | "landing_page";
+type WebsitePageStatus = "draft" | "published" | "archived";
 type LeadFields = {
   company_name: string; website: string | null; linkedin_url: string | null; instagram_url: string | null;
   other_social_url: string | null; country: string | null; location: string | null; industry: string | null;
@@ -27,6 +30,11 @@ type CrmLeadArgs = {
 export interface Database {
   public: {
     Tables: {
+      website_pages: Table<
+        { id: string; owner_id: string; name: string; url: string; page_type: WebsitePageType; status: WebsitePageStatus; campaign: string | null; notes: string | null; last_reviewed_on: string | null; created_at: string; updated_at: string },
+        { owner_id: string; name: string; url: string; page_type: WebsitePageType; status?: WebsitePageStatus; campaign?: string | null; notes?: string | null; last_reviewed_on?: string | null; id?: string; created_at?: string; updated_at?: string },
+        { name?: string; url?: string; page_type?: WebsitePageType; status?: WebsitePageStatus; campaign?: string | null; notes?: string | null; last_reviewed_on?: string | null; updated_at?: string }
+      >;
       profiles: Table<
         { id: string; full_name: string | null; currency_code: CurrencyCode; timezone: string; created_at: string; updated_at: string },
         { id: string; full_name?: string | null; currency_code?: CurrencyCode; timezone?: string; created_at?: string; updated_at?: string },
@@ -103,9 +111,9 @@ export interface Database {
         { description?: string; category?: ExpenseCategory; amount?: number; currency_code?: CurrencyCode; spent_on?: string; notes?: string | null; updated_at?: string }
       >;
       ai_agent_configs: Table<
-        { id: string; owner_id: string; agent_key: AiAgentKey; provider: AiProvider; model_id: string; enabled: boolean; max_input_tokens: number; max_output_tokens: number; timeout_ms: number; max_run_cost_usd: number; daily_budget_usd: number | null; monthly_budget_usd: number | null; capability_verified_at: string | null; capability_source: string | null; pricing_input_micros_per_million: number | null; pricing_cached_input_micros_per_million: number | null; pricing_output_micros_per_million: number | null; pricing_effective_on: string | null; pricing_source_url: string | null; created_at: string; updated_at: string },
-        { owner_id: string; agent_key: AiAgentKey; provider: AiProvider; model_id: string; enabled?: boolean; max_input_tokens?: number; max_output_tokens?: number; timeout_ms?: number; max_run_cost_usd?: number; daily_budget_usd?: number | null; monthly_budget_usd?: number | null; capability_verified_at?: string | null; capability_source?: string | null; pricing_input_micros_per_million?: number | null; pricing_cached_input_micros_per_million?: number | null; pricing_output_micros_per_million?: number | null; pricing_effective_on?: string | null; pricing_source_url?: string | null; id?: string; created_at?: string; updated_at?: string },
-        { provider?: AiProvider; model_id?: string; enabled?: boolean; max_input_tokens?: number; max_output_tokens?: number; timeout_ms?: number; max_run_cost_usd?: number; daily_budget_usd?: number | null; monthly_budget_usd?: number | null; capability_verified_at?: string | null; capability_source?: string | null; pricing_input_micros_per_million?: number | null; pricing_cached_input_micros_per_million?: number | null; pricing_output_micros_per_million?: number | null; pricing_effective_on?: string | null; pricing_source_url?: string | null; updated_at?: string }
+        { id: string; owner_id: string; agent_key: AiAgentKey; provider: AiProvider; model_id: string; enabled: boolean; max_input_tokens: number; max_output_tokens: number; timeout_ms: number; max_run_cost_usd: number; daily_budget_usd: number | null; monthly_budget_usd: number | null; capability_verified_at: string | null; capability_source: string | null; pricing_input_micros_per_million: number | null; pricing_cached_input_micros_per_million: number | null; pricing_output_micros_per_million: number | null; pricing_web_search_micros_per_call: number | null; pricing_effective_on: string | null; pricing_source_url: string | null; created_at: string; updated_at: string },
+        { owner_id: string; agent_key: AiAgentKey; provider: AiProvider; model_id: string; enabled?: boolean; max_input_tokens?: number; max_output_tokens?: number; timeout_ms?: number; max_run_cost_usd?: number; daily_budget_usd?: number | null; monthly_budget_usd?: number | null; capability_verified_at?: string | null; capability_source?: string | null; pricing_input_micros_per_million?: number | null; pricing_cached_input_micros_per_million?: number | null; pricing_output_micros_per_million?: number | null; pricing_web_search_micros_per_call?: number | null; pricing_effective_on?: string | null; pricing_source_url?: string | null; id?: string; created_at?: string; updated_at?: string },
+        { provider?: AiProvider; model_id?: string; enabled?: boolean; max_input_tokens?: number; max_output_tokens?: number; timeout_ms?: number; max_run_cost_usd?: number; daily_budget_usd?: number | null; monthly_budget_usd?: number | null; capability_verified_at?: string | null; capability_source?: string | null; pricing_input_micros_per_million?: number | null; pricing_cached_input_micros_per_million?: number | null; pricing_output_micros_per_million?: number | null; pricing_web_search_micros_per_call?: number | null; pricing_effective_on?: string | null; pricing_source_url?: string | null; updated_at?: string }
       >;
       ai_owner_budgets: Table<
         { owner_id: string; daily_budget_usd: number | null; monthly_budget_usd: number | null; created_at: string; updated_at: string },
@@ -127,6 +135,21 @@ export interface Database {
         never,
         never
       >;
+      ai_run_events: Table<
+        { id: string; owner_id: string; run_id: string; event_type: "approval_requested" | "approval_decided" | "artifact_created" | "artifact_deleted" | "handoff_issued" | "handoff_receipt"; metadata: Json; created_at: string },
+        never,
+        never
+      >;
+      ai_approval_requests: Table<
+        { id: string; owner_id: string; run_id: string; action_key: string; arguments_sha256: string; target_ids: Json; preview: string; proposal_payload: string | null; status: AiApprovalStatus; expires_at: string; decided_at: string | null; created_at: string },
+        { owner_id: string; run_id: string; action_key: string; arguments_sha256: string; target_ids?: Json; preview: string; proposal_payload?: string | null; expires_at?: string; id?: string; created_at?: string },
+        never
+      >;
+      ai_artifacts: Table<
+        { id: string; owner_id: string; run_id: string; storage_path: string; file_name: string; media_type: "text/plain" | "text/markdown" | "application/json"; size_bytes: number; sha256: string; created_at: string },
+        { owner_id: string; run_id: string; storage_path: string; file_name: string; media_type: "text/plain" | "text/markdown" | "application/json"; size_bytes: number; sha256: string; id?: string; created_at?: string },
+        never
+      >;
       workflow_notes: Table<
         { id: string; owner_id: string; title: string; body: string; color: "lime" | "violet" | "blue" | "pink" | "amber" | "neutral"; created_at: string; updated_at: string },
         { owner_id: string; title: string; body?: string; color?: "lime" | "violet" | "blue" | "pink" | "amber" | "neutral"; id?: string; created_at?: string; updated_at?: string },
@@ -140,6 +163,10 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      create_project_from_template: {
+        Args: { p_client_id: string; p_name: string; p_description: string | null; p_starts_on: string | null; p_due_on: string | null; p_template_key: "blank" | "website_landing_page" | "brand_identity" | "ai_workflow_delivery" };
+        Returns: string;
+      };
       create_crm_lead: {
         Args: CrmLeadArgs;
         Returns: string;
@@ -159,7 +186,7 @@ export interface Database {
       };
       start_ai_run: {
         Args: { p_agent_key: AiAgentKey; p_idempotency_key: string };
-        Returns: { run_id: string; provider: AiProvider; model_id: string; max_input_tokens: number; max_output_tokens: number; timeout_ms: number; max_run_cost_usd: number; pricing_input_micros_per_million: number; pricing_cached_input_micros_per_million: number | null; pricing_output_micros_per_million: number; pricing_effective_on: string; pricing_source_url: string }[];
+        Returns: { run_id: string; provider: AiProvider; model_id: string; max_input_tokens: number; max_output_tokens: number; timeout_ms: number; max_run_cost_usd: number; pricing_input_micros_per_million: number; pricing_cached_input_micros_per_million: number | null; pricing_output_micros_per_million: number; pricing_web_search_micros_per_call: number | null; pricing_effective_on: string; pricing_source_url: string }[];
       };
       reserve_ai_budget: { Args: { p_run_id: string; p_reserved_usd: number }; Returns: string };
       settle_ai_budget: {
@@ -168,6 +195,11 @@ export interface Database {
       };
       release_ai_budget: { Args: { p_reservation_id: string }; Returns: undefined };
       finish_ai_run: { Args: { p_run_id: string; p_status: "succeeded" | "failed" | "cancelled"; p_summary?: string | null; p_error_code?: string | null }; Returns: undefined };
+      decide_ai_approval: { Args: { p_approval_id: string; p_approve: boolean }; Returns: AiApprovalStatus };
+      apply_approved_task_batch: { Args: { p_approval_id: string }; Returns: number };
+      import_approved_lead_discovery_batch: { Args: { p_approval_id: string }; Returns: number };
+      issue_ai_handoff_callback: { Args: { p_run_id: string; p_token_hash: string; p_expires_at: string }; Returns: undefined };
+      receive_ai_handoff_callback: { Args: { p_token: string; p_receipt: "accepted" | "rejected" | "failed" }; Returns: boolean };
       get_executive_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: Record<string, never>;

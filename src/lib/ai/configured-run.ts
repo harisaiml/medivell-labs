@@ -4,12 +4,16 @@ import { createClient } from "@/lib/supabase/server";
 import { completeProvider, streamProvider } from "./provider-call";
 import { estimateCostMicros, pricingSchema, type AiPrice } from "./pricing";
 import { AiGatewayError, type AiAgentKey, type AiProviderId, type StreamEvent } from "./types";
+import { aiConfigDigest } from "./configuration-digest";
 
 const requestSchema = z.object({
   agent: z.enum(["research", "planning", "lead_discovery", "assistant"]),
   idempotencyKey: z.string().min(1).max(160),
   system: z.string().min(1).max(12000),
   input: z.string().min(1).max(200000),
+  expectedProvider: z.enum(["openai", "gemini"]).optional(),
+  expectedModel: z.string().min(1).max(120).optional(),
+  expectedSettingsDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
 }).strict();
 
 type AiRun = NonNullable<Awaited<ReturnType<typeof loadRun>>["run"]>;
@@ -42,6 +46,14 @@ export async function runConfigured<T>(request: z.infer<typeof requestSchema> & 
 
   const { run, error: runError } = await loadRun(supabase, parsed.agent as AiAgentKey, parsed.idempotencyKey);
   if (runError || !run) throw new AiGatewayError("configuration", "Enable and configure this AI task before running it.");
+  if ((parsed.expectedProvider && run.provider !== parsed.expectedProvider) || (parsed.expectedModel && run.model_id !== parsed.expectedModel)) {
+    await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "configuration" });
+    throw new AiGatewayError("configuration", "AI settings changed after review. Review the request again before running it.");
+  }
+  if (parsed.expectedSettingsDigest && aiConfigDigest(run) !== parsed.expectedSettingsDigest) {
+    await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "configuration" });
+    throw new AiGatewayError("configuration", "AI settings changed after review. Review the request again before running it.");
+  }
   let pricing: AiPrice;
   try { pricing = pricingFromRun(run); }
   catch { await supabase.rpc("finish_ai_run", { p_run_id: run.run_id, p_status: "failed", p_error_code: "configuration" }); throw new AiGatewayError("configuration", "Save valid model pricing before running this task."); }

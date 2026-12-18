@@ -1,37 +1,21 @@
-import { describe, expect, it } from "vitest";
-import { readAllPages } from "./pagination";
+import { describe, expect, it, vi } from "vitest";
+import { FINANCE_PAGE_SIZE, loadAllPages } from "./pagination";
 
-describe("finance result pagination", () => {
-  it("continues through every page, including when the API returns fewer rows than requested", async () => {
-    const records = Array.from({ length: 550 }, (_, index) => index);
-    const calls: Array<[number, number]> = [];
-    const result = await readAllPages<number>(async (from, to) => {
-      calls.push([from, to]);
-      return { data: records.slice(from, Math.min(to + 1, from + 200)), count: records.length, error: null };
-    });
-
-    expect(result).toEqual({ data: records, error: null });
-    expect(calls.map(([from]) => from)).toEqual([0, 200, 400]);
+describe("finance pagination", () => {
+  it("loads every page beyond the former 2,000-row cap", async () => {
+    const rows = Array.from({ length: 2501 }, (_, id) => ({ id }));
+    const loadPage = vi.fn(async (from: number, to: number) => ({ data: rows.slice(from, to + 1), error: null }));
+    const result = await loadAllPages(loadPage);
+    expect(result).toHaveLength(2501);
+    expect(loadPage).toHaveBeenCalledTimes(3);
+    expect(loadPage).toHaveBeenNthCalledWith(3, FINANCE_PAGE_SIZE * 2, FINANCE_PAGE_SIZE * 3 - 1);
   });
 
-  it("does not return partial rows when a later page fails", async () => {
-    const result = await readAllPages<number>(async (from) => from === 0
-      ? { data: [1, 2], count: 3, error: null }
-      : { data: null, count: null, error: { message: "database error" } });
-
-    expect(result.data).toEqual([]);
-    expect(result.error?.message).toBe("database error");
-  });
-
-  it("fails closed when a count is unavailable or pagination stops early", async () => {
-    const missingCount = await readAllPages<number>(async () => ({ data: [1], count: null, error: null }));
-    const emptyPage = await readAllPages<number>(async (from) => from === 0
-      ? { data: [1], count: 2, error: null }
-      : { data: [], count: 2, error: null });
-
-    expect(missingCount.data).toEqual([]);
-    expect(missingCount.error).not.toBeNull();
-    expect(emptyPage.data).toEqual([]);
-    expect(emptyPage.error).not.toBeNull();
+  it("stops and returns null on a failed page instead of treating partial rows as complete", async () => {
+    const loadPage = vi.fn(async (from: number) => from === 0
+      ? { data: Array.from({ length: FINANCE_PAGE_SIZE }, (_, id) => ({ id })), error: null }
+      : { data: null, error: new Error("query failed") });
+    expect(await loadAllPages(loadPage)).toBeNull();
+    expect(loadPage).toHaveBeenCalledTimes(2);
   });
 });

@@ -10,6 +10,14 @@ describe("AI provider environment parsing", () => {
     expect(aiEnvSchema.parse({ OPENAI_API_KEY: "sk-example" }).OPENAI_API_KEY).toBe("sk-example");
     expect(aiEnvSchema.parse({ OPENAI_API_KEY: " " })).toEqual({});
   });
+
+  it("requires a paired HTTPS n8n handoff URL and strong server secret", () => {
+    const valid = { N8N_HANDOFF_WEBHOOK_URL: "https://flows.example.com/webhook/agencyos", N8N_HANDOFF_HMAC_SECRET: "s".repeat(32) };
+    expect(aiEnvSchema.safeParse(valid).success).toBe(true);
+    expect(aiEnvSchema.safeParse({ ...valid, N8N_HANDOFF_WEBHOOK_URL: "http://flows.example.com/hook" }).success).toBe(false);
+    expect(aiEnvSchema.safeParse({ ...valid, N8N_HANDOFF_HMAC_SECRET: "short" }).success).toBe(false);
+    expect(aiEnvSchema.safeParse({ N8N_HANDOFF_WEBHOOK_URL: valid.N8N_HANDOFF_WEBHOOK_URL }).success).toBe(false);
+  });
 });
 
 describe("n8n environment validation", () => {

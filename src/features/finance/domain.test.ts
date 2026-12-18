@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMinorUnits, aggregateInvoiceAmounts, createExpenseSchema, createInvoiceSchema, formatMinorUnits, recordPaymentSchema, toMinorUnits } from "./domain";
+import { createExpenseSchema, createInvoiceSchema, formatMinorCurrency, minorUnitsToDecimal, recordPaymentSchema, toMinorUnits } from "./domain";
 
 const invoiceInput = {
   clientId: "11111111-1111-4111-8111-111111111111", issuedOn: "2026-12-13", dueOn: "2026-12-20",
@@ -23,33 +23,24 @@ describe("finance input validation", () => {
     expect(recordPaymentSchema.safeParse(payment).success).toBe(false);
     expect(createExpenseSchema.safeParse(expense).success).toBe(false);
   });
-  it("converts decimal amounts to exact minor units within the supported range", () => {
-    expect(toMinorUnits("0.10")).toBe(BigInt(10));
-    expect(toMinorUnits("0.2")).toBe(BigInt(20));
-    expect(toMinorUnits(999999999999.99)).toBe(BigInt("99999999999999"));
-    expect(() => toMinorUnits("1.001")).toThrow();
-    expect(() => toMinorUnits("-1.00")).toThrow();
-    expect(toMinorUnits("90071992547409.92")).toBe(BigInt("9007199254740992"));
-    expect(addMinorUnits(BigInt(Number.MAX_SAFE_INTEGER), BigInt(1))).toBe(BigInt("9007199254740992"));
-    expect(formatMinorUnits(BigInt(1299), "USD")).toContain("12.99");
-    expect(formatMinorUnits(BigInt("9007199254740992"), "USD").replace(/\D/g, ""))
-      .toBe("9007199254740992");
+});
+
+describe("exact finance money arithmetic", () => {
+  it("parses and adds decimal amounts without floating-point drift", () => {
+    const total = toMinorUnits("0.10") + toMinorUnits("0.20") + toMinorUnits("999999999999.99");
+    expect(total).toBe(BigInt("100000000000029"));
+    expect(minorUnitsToDecimal(total)).toBe("1000000000000.29");
   });
-  it("aggregates invoice lines and partial payments without floating-point drift", () => {
-    const amounts = aggregateInvoiceAmounts(
-      [
-        { invoice_id: "invoice-1", line_total: "0.10" },
-        { invoice_id: "invoice-1", line_total: "0.20" },
-        { invoice_id: "invoice-2", line_total: 1250.55 },
-      ],
-      [
-        { invoice_id: "invoice-1", amount: "0.10" },
-        { invoice_id: "invoice-1", amount: "0.20" },
-        { invoice_id: "invoice-2", amount: "1250.50" },
-      ],
-    );
-    expect(amounts.get("invoice-1")).toEqual({ total: BigInt(30), paid: BigInt(30) });
-    expect(amounts.get("invoice-2")).toEqual({ total: BigInt(125055), paid: BigInt(125050) });
-    expect(amounts.get("invoice-2")!.total - amounts.get("invoice-2")!.paid).toBe(BigInt(5));
+
+  it("formats zero, fractional, and large supported balances exactly", () => {
+    expect(formatMinorCurrency(BigInt(0), "USD")).toContain("0.00");
+    expect(formatMinorCurrency(BigInt(205), "GBP")).toContain("2.05");
+    expect(formatMinorCurrency(BigInt("99999999999999"), "PKR")).toContain("999,999,999,999.99");
+  });
+
+  it("rejects values that are not valid nonnegative two-decimal money", () => {
+    expect(() => toMinorUnits("-1.00")).toThrow();
+    expect(() => toMinorUnits("1.001")).toThrow();
+    expect(() => toMinorUnits("1e3")).toThrow();
   });
 });

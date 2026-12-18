@@ -1,24 +1,21 @@
-const pageSize = 500;
+export const FINANCE_PAGE_SIZE = 1000;
 
-type Page<T> = {
-  data: T[] | null;
-  count: number | null;
-  error: { message: string } | null;
-};
-
-export async function readAllPages<T>(fetchPage: (from: number, to: number) => PromiseLike<Page<T>>) {
-  const records: T[] = [];
-  let from = 0;
-
-  while (true) {
-    const page = await fetchPage(from, from + pageSize - 1);
-    if (page.error) return { data: [] as T[], error: page.error };
-    if (page.count === null) return { data: [] as T[], error: { message: "The result count could not be verified." } };
-
-    const rows = page.data ?? [];
-    records.push(...rows);
-    if (records.length >= page.count) return { data: records, error: null };
-    if (!rows.length) return { data: [] as T[], error: { message: "Pagination ended before all records were loaded." } };
-    from += rows.length;
+export async function visitAllPages<T>(
+  loadPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  visit: (records: T[]) => void,
+) {
+  let count = 0;
+  for (let from = 0; ; from += FINANCE_PAGE_SIZE) {
+    const { data, error } = await loadPage(from, from + FINANCE_PAGE_SIZE - 1);
+    if (error || !data) return null;
+    count += data.length;
+    visit(data);
+    if (data.length < FINANCE_PAGE_SIZE) return count;
   }
+}
+
+export async function loadAllPages<T>(loadPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
+  const records: T[] = [];
+  const count = await visitAllPages(loadPage, (page) => records.push(...page));
+  return count === null ? null : records;
 }

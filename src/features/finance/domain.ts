@@ -37,48 +37,28 @@ export const expenseCategoryLabels: Record<(typeof expenseCategories)[number], s
   software: "Software", contractor: "Contractor", marketing: "Marketing", operations: "Operations", travel: "Travel", other: "Other",
 };
 
-export function toMinorUnits(value: string | number): bigint {
-  const text = typeof value === "number" ? value.toString() : value.trim();
+export function formatCurrency(amount: number, currency: (typeof currencies)[number]) {
+  return new Intl.NumberFormat("en-PK", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
+}
+
+export function toMinorUnits(value: string | number) {
+  const text = String(value);
   const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(text);
-  if (!match) throw new TypeError("Expected a non-negative amount with up to two decimal places.");
-  const whole = BigInt(match[1]);
-  const fraction = BigInt((match[2] ?? "").padEnd(2, "0") || "0");
-  return whole * BigInt(100) + fraction;
+  if (!match) throw new Error("Invalid monetary amount");
+  return BigInt(match[1]) * BigInt(100) + BigInt((match[2] ?? "").padEnd(2, "0") || "0");
 }
 
-export function formatMinorUnits(amount: bigint, currency: (typeof currencies)[number]) {
-  if (amount < BigInt(0)) throw new RangeError("Amount must not be negative.");
-  const formatter = new Intl.NumberFormat("en-PK", { style: "currency", currency, maximumFractionDigits: 0 });
-  const parts = formatter.formatToParts(amount / BigInt(100));
-  const decimal = new Intl.NumberFormat("en-PK", { minimumFractionDigits: 1 })
-    .formatToParts(1.1).find((part) => part.type === "decimal")?.value ?? ".";
+export function formatMinorCurrency(amount: bigint, currency: (typeof currencies)[number]) {
+  const whole = amount / BigInt(100);
   const fraction = (amount % BigInt(100)).toString().padStart(2, "0");
-  let lastNumberPart = -1;
-  for (let index = 0; index < parts.length; index += 1) {
-    if (parts[index].type === "integer" || parts[index].type === "group") lastNumberPart = index;
-  }
-  parts.splice(lastNumberPart + 1, 0, { type: "decimal", value: decimal }, { type: "fraction", value: fraction });
-  return parts.map((part) => part.value).join("");
+  const parts = new Intl.NumberFormat("en-PK", {
+    style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 0,
+  }).formatToParts(whole);
+  let lastInteger = -1;
+  for (let index = 0; index < parts.length; index += 1) if (parts[index].type === "integer") lastInteger = index;
+  return parts.map((part, index) => `${part.value}${index === lastInteger ? `.${fraction}` : ""}`).join("");
 }
 
-export function addMinorUnits(left: bigint, right: bigint) {
-  return left + right;
-}
-
-type InvoiceLineAmount = { invoice_id: string; line_total: string | number };
-type InvoicePaymentAmount = { invoice_id: string; amount: string | number };
-
-export function aggregateInvoiceAmounts(items: InvoiceLineAmount[], payments: InvoicePaymentAmount[]) {
-  const amounts = new Map<string, { total: bigint; paid: bigint }>();
-  for (const item of items) {
-    const invoice = amounts.get(item.invoice_id) ?? { total: BigInt(0), paid: BigInt(0) };
-    invoice.total = addMinorUnits(invoice.total, toMinorUnits(item.line_total));
-    amounts.set(item.invoice_id, invoice);
-  }
-  for (const payment of payments) {
-    const invoice = amounts.get(payment.invoice_id) ?? { total: BigInt(0), paid: BigInt(0) };
-    invoice.paid = addMinorUnits(invoice.paid, toMinorUnits(payment.amount));
-    amounts.set(payment.invoice_id, invoice);
-  }
-  return amounts;
+export function minorUnitsToDecimal(amount: bigint) {
+  return `${amount / BigInt(100)}.${(amount % BigInt(100)).toString().padStart(2, "0")}`;
 }
