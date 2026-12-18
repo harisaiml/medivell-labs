@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getAiEnv } from "@/lib/ai/env";
 import { assertModelCapability, capabilitySource } from "@/lib/ai/capabilities";
 import { createClient } from "@/lib/supabase/server";
-import { aiConfigFormSchema, ownerBudgetFormSchema } from "./domain";
+import { aiConfigFormSchema, ownerBudgetFormSchema, workspaceProfileSchema } from "./domain";
 
 export type SettingsActionState = { error: string | null; success: string | null };
 export const initialSettingsActionState: SettingsActionState = { error: null, success: null };
@@ -106,4 +106,27 @@ export async function saveOwnerBudgetAction(_previous: SettingsActionState, form
   if (error) return actionError("Could not save these spend limits. Check the values and try again.");
   revalidatePath("/settings");
   return { error: null, success: "Owner spend limits saved." };
+}
+
+export async function saveWorkspaceProfileAction(_previous: SettingsActionState, formData: FormData): Promise<SettingsActionState> {
+  const parsed = workspaceProfileSchema.safeParse({
+    fullName: field(formData, "fullName"),
+    currencyCode: field(formData, "currencyCode"),
+    timezone: field(formData, "timezone"),
+  });
+  if (!parsed.success) return actionError("Check the display name, default currency, and timezone.");
+  const context = await ownerContext();
+  if (!context) return actionError("Your session ended. Sign in again to continue.");
+
+  const { data, error } = await context.supabase.from("profiles").update({
+    full_name: parsed.data.fullName,
+    currency_code: parsed.data.currencyCode,
+    timezone: parsed.data.timezone,
+  }).eq("id", context.user.id).select("id").maybeSingle();
+  if (error || !data) return actionError("Could not save workspace profile settings. Check the values and try again.");
+  revalidatePath("/settings");
+  revalidatePath("/finance");
+  revalidatePath("/dashboard");
+  revalidatePath("/business-analytics");
+  return { error: null, success: "Workspace profile settings saved." };
 }
