@@ -163,6 +163,10 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      create_project_from_template: {
+        Args: { p_client_id: string; p_name: string; p_description: string | null; p_starts_on: string | null; p_due_on: string | null; p_template_key: "blank" | "website_landing_page" | "brand_identity" | "ai_workflow_delivery" };
+        Returns: string;
+      };
       create_crm_lead: {
         Args: CrmLeadArgs;
         Returns: string;
