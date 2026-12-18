@@ -36,8 +36,9 @@ export const aiConfigFormSchema = z.object({
     && value.pricingEffectiveOn !== null && value.pricingSourceUrl !== null;
   if (suppliedRates && !completePricing) context.addIssue({ code: "custom", path: ["pricingInput"], message: "Enter input and output rates, effective date, and HTTPS source together." });
   if (value.enabled && !completePricing) context.addIssue({ code: "custom", path: ["enabled"], message: "Add complete pricing information before enabling this slot." });
-  if (value.agentKey === "research" && value.enabled && (value.provider !== "openai" || value.pricingWebSearchMicrosPerCall === null)) context.addIssue({ code: "custom", path: ["pricingWebSearchMicrosPerCall"], message: "Research requires OpenAI and a web search price per call." });
-  if ((value.agentKey !== "research" || value.provider !== "openai") && value.pricingWebSearchMicrosPerCall !== null) context.addIssue({ code: "custom", path: ["pricingWebSearchMicrosPerCall"], message: "Web search pricing is only valid for the OpenAI research slot." });
+  const usesWebSearch = value.agentKey === "research" || value.agentKey === "lead_discovery";
+  if (usesWebSearch && value.enabled && (value.provider !== "openai" || value.pricingWebSearchMicrosPerCall === null)) context.addIssue({ code: "custom", path: ["pricingWebSearchMicrosPerCall"], message: "Public web search agents require OpenAI and a web search price per call." });
+  if ((!usesWebSearch || value.provider !== "openai") && value.pricingWebSearchMicrosPerCall !== null) context.addIssue({ code: "custom", path: ["pricingWebSearchMicrosPerCall"], message: "Web search pricing is only valid for OpenAI Research or Lead Discovery." });
 });
 
 export const ownerBudgetFormSchema = z.object({

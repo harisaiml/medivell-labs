@@ -48,7 +48,7 @@ export async function saveAiConfigAction(_previous: SettingsActionState, formDat
   try {
     assertModelCapability(parsed.data.provider, parsed.data.modelId, "structured_output");
     assertModelCapability(parsed.data.provider, parsed.data.modelId, "streaming");
-    if (parsed.data.agentKey === "research" && parsed.data.enabled) assertModelCapability(parsed.data.provider, parsed.data.modelId, "web_search");
+    if ((parsed.data.agentKey === "research" || parsed.data.agentKey === "lead_discovery") && parsed.data.enabled) assertModelCapability(parsed.data.provider, parsed.data.modelId, "web_search");
   } catch {
     return actionError("Choose a listed model that supports structured output and streaming.");
   }

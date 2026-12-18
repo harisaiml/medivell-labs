@@ -33,10 +33,12 @@ describe("AI settings validation", () => {
     expect(aiConfigFormSchema.safeParse({ ...valid, pricingSourceUrl: "http://example.com" }).success).toBe(false);
   });
 
-  it("requires OpenAI and per-call pricing to enable research", () => {
+  it("requires OpenAI and per-call pricing to enable public search agents", () => {
     expect(aiConfigFormSchema.safeParse({ ...valid, agentKey: "research" }).success).toBe(false);
     expect(aiConfigFormSchema.safeParse({ ...valid, agentKey: "research", pricingWebSearchMicrosPerCall: "0.01" }).success).toBe(true);
     expect(aiConfigFormSchema.safeParse({ ...valid, agentKey: "research", provider: "gemini", pricingWebSearchMicrosPerCall: "0.01" }).success).toBe(false);
+    expect(aiConfigFormSchema.safeParse({ ...valid, agentKey: "lead_discovery" }).success).toBe(false);
+    expect(aiConfigFormSchema.safeParse({ ...valid, agentKey: "lead_discovery", pricingWebSearchMicrosPerCall: "0.01" }).success).toBe(true);
   });
 
   it("accepts empty optional slot budgets and validates explicit owner limits", () => {

@@ -18,6 +18,7 @@ function NavigationIcon({ name }: { name: (typeof modules)[number]["icon"] }) {
     case "assistant": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" /></svg>;
     case "research": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5" /></svg>;
     case "planning": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /><path d="m3 7 2 2" /></svg>;
+    case "lead-discovery": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5" /><path d="M17 4h4M19 2v4" /></svg>;
     case "analytics": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="M3 3v18h18M7 15l4-4 3 2 6-7" /></svg>;
     case "settings": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.3 1-1.4 2.4-1.6-.6a8 8 0 0 1-1.7 1l-.3 1.7h-2.8l-.3-1.7a8 8 0 0 1-1.7-1l-1.6.6L8 16.1l1.3-1a7 7 0 0 1 0-2l-1.3-1 1.4-2.4 1.6.6a8 8 0 0 1 1.7-1l.3-1.7h2.8l.3 1.7a8 8 0 0 1 1.7 1l1.6-.6 1.4 2.4-1.3 1a7 7 0 0 1-.1 1.9Z" /></svg>;
   }
@@ -39,7 +40,7 @@ export function Sidebar() {
             const active = isWorkspaceRouteActive(pathname, item.href);
             return <Link className={`nav-link${active ? " active" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} aria-label={item.label} title={item.label}>
               <span className="nav-icon"><NavigationIcon name={item.icon} /></span><span className="nav-label">{item.label}</span>
-              {(item.href === "/assistant" || item.href === "/research" || item.href === "/planning") && <span className="nav-beta">AI</span>}
+              {(item.href === "/assistant" || item.href === "/research" || item.href === "/planning" || item.href === "/lead-discovery") && <span className="nav-beta">AI</span>}
             </Link>;
           })}</div>
         </div>)}
