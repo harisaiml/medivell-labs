@@ -34,17 +34,18 @@ export async function createProjectAction(_previous: ProjectActionState, formDat
   const parsed = createProjectSchema.safeParse({
     clientId: formText(formData, "clientId"), name: formText(formData, "name"),
     description: formText(formData, "description"), startsOn: formText(formData, "startsOn"),
-    dueOn: formText(formData, "dueOn"),
+    dueOn: formText(formData, "dueOn"), templateKey: formText(formData, "templateKey"),
   });
   if (!parsed.success) return failure("Choose a client, add a project name, and check the dates.");
   const context = await ownerContext();
   if (!context) return failure("Your session ended. Sign in again to continue.");
-  const { data: project, error } = await context.supabase.from("projects").insert({
-    owner_id: context.user.id, client_id: parsed.data.clientId, name: parsed.data.name,
-    description: parsed.data.description, starts_on: parsed.data.startsOn, due_on: parsed.data.dueOn,
-  }).select("id").single();
+  const { data: project, error } = await context.supabase.rpc("create_project_from_template", {
+    p_client_id: parsed.data.clientId, p_name: parsed.data.name,
+    p_description: parsed.data.description, p_starts_on: parsed.data.startsOn,
+    p_due_on: parsed.data.dueOn, p_template_key: parsed.data.templateKey,
+  });
   if (error || !project) return failure("Could not create the project. Confirm the client is still available and try again.");
-  revalidateProject(project.id);
+  revalidateProject(project);
   revalidatePath(`/clients/${parsed.data.clientId}`);
   return { error: null, success: "Project created." };
 }
