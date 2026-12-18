@@ -11,7 +11,7 @@ export function AiSafetyReview({ data }: { data: ReviewData }) {
         <div><strong>{approval.action_key}</strong><p>{approval.preview}</p><small>Run {approval.run_id} · {approval.status} · Expires {new Date(approval.expires_at).toLocaleString()}</small></div>
         {approval.status === "pending" && <div className="ai-safety-actions"><form action={decideAiApproval}><input type="hidden" name="id" value={approval.id} /><input type="hidden" name="approve" value="true" /><button className="crm-button" type="submit">Approve</button></form><form action={decideAiApproval}><input type="hidden" name="id" value={approval.id} /><input type="hidden" name="approve" value="false" /><button className="crm-button crm-button-secondary" type="submit">Deny</button></form></div>}
       </li>)}</ul>}
-      <p className="ai-safety-note">Approval records a decision only. It does not execute the proposed action.</p>
+      <p className="ai-safety-note">This page records approval decisions. A task batch is created only through the Planning Agent’s separate, exact-batch execution flow.</p>
     </section>
     <section className="client-panel" aria-labelledby="ai-artifacts-title">
       <div className="client-panel-heading"><div><p className="client-eyebrow">PRIVATE FILES</p><h2 id="ai-artifacts-title">AI artifacts</h2></div><span>Max 2 MiB · JSON, Markdown, text</span></div>
