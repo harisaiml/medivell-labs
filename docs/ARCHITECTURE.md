@@ -15,6 +15,8 @@ Keep the first release as one Next.js application and one Supabase project. Add 
 
 `/dashboard` loads a read-only PostgreSQL summary for the authenticated owner. The function uses the profile timezone for daily/monthly boundaries, groups monetary values by currency, and returns only bounded task and follow-up lists. It runs as the caller and remains subject to existing RLS.
 
+`/business-analytics` reports owner-scoped payment and expense totals for 12 calendar months and a current deal-stage snapshot. `/analytics` remains dedicated to AI usage and safety reporting. Business totals stay grouped by currency and use the existing RLS-protected tables without schema changes.
+
 ## AI infrastructure
 
 The server-only OpenAI/Gemini gateway foundation, provider settings, run accounting, and AI usage reporting are implemented. AI Workflows includes owner-scoped sticky notes and a private reference library for automation exports; it does not execute or import uploaded files. Its n8n activity view is optional and read-only. No agent execution or live provider requests have been made. Future agent work requires an explicit phase approval; provider output remains untrusted, parsed with Zod, and sensitive writes require owner approval. Use n8n for approved long-running external workflows instead of a custom automation engine. See [AI architecture](AI_ARCHITECTURE.md) and the supporting AI design documents.
