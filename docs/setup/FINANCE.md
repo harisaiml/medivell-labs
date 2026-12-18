@@ -15,4 +15,4 @@ Apply `supabase/migrations/20261215000000_finance.sql` after project delivery.
 
 Record each expense with its category, amount, currency, and date. Summary totals are grouped by currency; AgencyOS never adds unlike currencies together.
 
-Finance data is private to the authenticated workspace owner. The UI displays the 200 most recent invoices and expenses, up to 2,000 line items and payments, and all current client names up to 1,000 records. There is no hard-delete action in this phase.
+Finance data is private to the authenticated workspace owner. The UI displays the 200 most recent invoices and expenses, and current client names up to 1,000 records. For those invoices, all line items and payment history are fetched in pages and summed using exact minor-unit arithmetic. Expense totals and count cover all owner expenses; the table shows the 200 most recent records. If any required page fails, finance totals and records are hidden and an error is shown rather than presenting partial values. There is no hard-delete action in this phase.

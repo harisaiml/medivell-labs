@@ -1,6 +1,6 @@
 # AI testing strategy
 
-**Status:** gateway, provider adapters, settings, and AI database schema are implemented. Agent tools and opt-in live-provider validation remain future work.
+**Status:** gateway, provider adapters, settings, Personal Assistant, Research, project-scoped Planning, and Lead Discovery are implemented. Provider tests are deterministic mocks; live-provider checks remain opt-in.
 
 ## Principles
 
@@ -23,6 +23,8 @@
 
 - For each static agent key, assert only its declared tools are callable. A prompt/model cannot add a tool or privilege.
 - Test an attempted owner-ID override, cross-owner record ID, forbidden URL/domain, malformed payload, replayed callback, expired nonce, and modified-after-approval argument hash.
+- Planning tests cover selected-project minimization, stale request/config rejection, strict output bounds, task payload digest integrity, expired/denied approval, replay prevention, wrong-owner project rejection, and all-or-nothing task batches.
+- Lead Discovery tests cover strict ICP/output bounds, HTTPS citation matching, approved domain filters, settings snapshots and spend ceilings, owner-scoped duplicate hints, edit/select behavior, exact-batch digest, duplicate races, import expiry/replay, and all-or-nothing lead insertion without contacts.
 - Approval is required for outreach, deletes, financial writes, CRM import, bulk operations, and any configured sensitive action. Test denied/expired approval and owner/session loss.
 - Approved operation rechecks owner, row state, budget, and idempotency; duplicate delivery creates one business effect.
 - Ensure agent outputs distinguish facts from recommendations and research citations point to retrieved/verified source metadata.
