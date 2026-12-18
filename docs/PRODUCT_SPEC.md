@@ -14,6 +14,8 @@ Private workspace for the Medivell Labs owner. AgencyOS manages sales, clients, 
 - Business intelligence at `/business-analytics` (cash movement and current pipeline); AI usage reporting at `/analytics`
 - Workspace settings
 
+Workspace settings let the owner update the profile display name, default finance currency, and reporting timezone. Existing AI provider/model settings remain separate.
+
 ## AI capabilities
 
 The owner-only OpenAI/Gemini gateway, model and budget settings, usage reporting, read-only Personal Assistant, public-source Research and Lead Discovery agents, and project-scoped Planning Agent are implemented. Planning sends only the goal, optional owner context, and an explicitly selected project summary. Task creation and Lead Discovery CRM imports each require a separate exact-batch approval and one-time database transaction. Provider calls remain server-side, use owner-scoped access, and require explicit owner approval for sensitive actions. See the AI architecture documents.

@@ -117,8 +117,8 @@ function OwnerBudgetForm({ budget }: { budget: OwnerBudget | null }) {
 
 export function AiSettings({ configs, ownerBudget, providerKeys }: { configs: AiConfig[]; ownerBudget: OwnerBudget | null; providerKeys: { openai: boolean; gemini: boolean } }) {
   const slots: AiAgentKey[] = ["assistant", "research", "planning", "lead_discovery"];
-  return <section className="ai-settings">
-    <div className="crm-page-heading"><div><p className="crm-eyebrow">WORKSPACE SETTINGS</p><h1>AI gateway</h1><p className="crm-subheading">Choose provider models, pricing references, and spend limits. Configuration slots do not run until an agent feature is separately approved.</p></div></div>
+  return <section className="ai-settings" aria-labelledby="ai-gateway-title">
+    <div className="crm-page-heading"><div><p className="crm-eyebrow">AI CONFIGURATION</p><h2 id="ai-gateway-title">AI gateway</h2><p className="crm-subheading">Choose provider models, pricing references, and spend limits. Configuration slots do not run until an agent feature is separately approved.</p></div></div>
     <div className="ai-settings-summary" aria-label="Provider key status">
       <p><span>OpenAI key</span><strong>{providerKeys.openai ? "Configured" : "Not configured"}</strong></p>
       <p><span>Gemini key</span><strong>{providerKeys.gemini ? "Configured" : "Not configured"}</strong></p>
