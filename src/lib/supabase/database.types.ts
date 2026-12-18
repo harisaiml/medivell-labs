@@ -163,6 +163,10 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      create_project_from_template: {
+        Args: { p_client_id: string; p_name: string; p_description: string | null; p_starts_on: string | null; p_due_on: string | null; p_template_key: "blank" | "website_landing_page" | "brand_identity" | "ai_workflow_delivery" };
+        Returns: string;
+      };
       create_crm_lead: {
         Args: CrmLeadArgs;
         Returns: string;
@@ -193,6 +197,7 @@ export interface Database {
       finish_ai_run: { Args: { p_run_id: string; p_status: "succeeded" | "failed" | "cancelled"; p_summary?: string | null; p_error_code?: string | null }; Returns: undefined };
       decide_ai_approval: { Args: { p_approval_id: string; p_approve: boolean }; Returns: AiApprovalStatus };
       apply_approved_task_batch: { Args: { p_approval_id: string }; Returns: number };
+      import_approved_lead_discovery_batch: { Args: { p_approval_id: string }; Returns: number };
       issue_ai_handoff_callback: { Args: { p_run_id: string; p_token_hash: string; p_expires_at: string }; Returns: undefined };
       receive_ai_handoff_callback: { Args: { p_token: string; p_receipt: "accepted" | "rejected" | "failed" }; Returns: boolean };
       get_executive_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };

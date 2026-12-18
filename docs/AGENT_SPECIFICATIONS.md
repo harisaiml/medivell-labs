@@ -1,6 +1,6 @@
 # AgencyOS agent specifications
 
-**Status:** Research, Personal Assistant, and Planning are implemented in bounded modes. Lead Discovery remains planned. Each agent is a static registry entry with versioned prompts, Zod schemas, an explicit tool allowlist, a data-scope policy, and run limits.
+**Status:** Research, Personal Assistant, Planning, and Lead Discovery are implemented in bounded modes. Each agent is a static registry entry with versioned prompts, Zod schemas, an explicit tool allowlist, a data-scope policy, and run limits.
 
 ## Shared contract
 
@@ -29,12 +29,13 @@ The default is read-only. An agent may propose an action, but the server alone d
 
 ## Lead Discovery Agent (formerly “Lead Scraper”)
 
-**Purpose:** discover and qualify prospective businesses from explicitly permitted public sources.
+**Status:** implemented as an owner-triggered, public-source candidate finder. **Purpose:** discover a short list of prospective businesses matching the owner's stated ideal customer profile.
 
-- Inputs: approved source list, ICP filters, locations, services, exclusion list, and a date/rate limit.
-- Output: candidate business, public evidence/source URLs and dates, qualification explanation, confidence, hiring signals only when public and relevant, and a duplicate-match hint.
-- Permissions: public discovery and owner-scoped duplicate reads; create a review artifact or pending candidates. Inserting/importing into the CRM requires the owner to approve the exact candidate set. No messages, outreach, contact harvesting from restricted sources, CAPTCHA/auth bypass, or record deletion.
-- Quality: use minimal business contact data; cite source evidence; respect robots rules, terms, rate limits, and applicable privacy law. Do not infer sensitive traits.
+- Inputs: industry, geography, services, optional allowed public domains, and explicit company exclusions. The owner reviews the exact request and model/search cost settings before a provider call.
+- Sources: OpenAI hosted public web search, at most three search calls. No crawling, arbitrary URL fetch, authentication/CAPTCHA/paywall bypass, or direct CRM context is sent to the provider.
+- Output: at most 10 business candidates with official site when supported, fit rationale, confidence, and a dated HTTPS evidence citation. Results are suggestions and are not independently verified by AgencyOS.
+- Permissions: owner-scoped duplicate hints use only company names and websites after search. The owner can edit/select candidates and save a private report. Import is a separate exact-payload owner approval and one-time atomic CRM operation; imported leads contain business-level fields and evidence notes, with no contact details unless separately entered by the owner later. No outreach or deletes.
+- Quality: exclude personal contact harvesting and sensitive-trait inference. Require each candidate's evidence URL to match a citation annotation returned by hosted search; omit or reject uncited results. Recheck duplicate state in the import transaction.
 
 ## Personal Assistant
 
@@ -56,6 +57,6 @@ After the gateway and tool/approval foundation are approved and operating:
 1. Personal Assistant in read-only mode.
 2. Research Agent with source citations and private artifacts.
 3. Planning Agent with approval-gated task batches.
-4. Lead Discovery Agent using an owner-approved source allowlist and reviewed CRM imports.
+4. Lead Discovery Agent using an owner-approved source allowlist and reviewed CRM imports. (Implemented.)
 
 Ship and evaluate each agent separately; do not enable all agents in one release.

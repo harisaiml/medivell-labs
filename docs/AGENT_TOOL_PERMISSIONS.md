@@ -1,6 +1,6 @@
 # AI agent tool permissions
 
-**Status:** Research, Personal Assistant, and project-scoped Planning Agent are implemented. Lead Discovery remains planned.
+**Status:** Research, Personal Assistant, project-scoped Planning Agent, and public-source Lead Discovery are implemented.
 
 ## Policy model
 
@@ -14,7 +14,7 @@ Tool availability comes from the static agent registry, not the model, request b
 | --- | --- | --- | --- |
 | Research | Approved public sources; specifically selected owner context/artifacts | Research report artifact | Any internal write; no CRM or finance write is allowed in the initial specification |
 | Planning | Goal, owner-written context, and optional selected project summary (minimal fields only) | Private plan artifact; proposed task batch | Task creation requires a separate owner approval of the exact digest-bound batch and a one-time transactional RPC. No other writes. |
-| Lead Discovery | Owner-approved public source list; limited CRM duplicate-match fields | Candidate/review artifact | Import any candidate into CRM; outreach and restricted-source collection are disallowed |
+| Lead Discovery | Confirmed owner ICP sent to hosted public search; CRM duplicate hints use owner-scoped business names/sites after search | Private report artifact; exact-batch CRM lead import | Exact selected candidates require an owner-confirmed digest-bound approval and a one-time atomic RPC; contact harvesting, outreach, and restricted-source collection are disallowed |
 | Personal Assistant | Owner-scoped CRM, client, project, finance, automation, and artifact queries needed to answer | Briefing or action proposal artifact | Any mutation, outreach, deletion, or financial action; financial mutation remains out of initial agent scope |
 
 ## Approval-gated actions

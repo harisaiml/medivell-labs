@@ -3,11 +3,13 @@ import { agentRegistry, validateAgentInput } from "./agent-registry";
 import { evaluateToolPolicy } from "./tool-policy";
 
 describe("fixed AI agent registry", () => {
-  it("defines only the four fixed slots and gives research only the public search tool", () => {
+  it("defines only the four fixed slots and grants public search only to read-only research agents", () => {
     expect(Object.keys(agentRegistry).sort()).toEqual(["assistant", "lead_discovery", "planning", "research"]);
     expect(Object.values(agentRegistry).every((agent) => agent.version === 1)).toBe(true);
     expect(agentRegistry.research.toolKeys).toEqual(["web.public_search"]);
-    expect(Object.entries(agentRegistry).filter(([key]) => key !== "research").every(([, agent]) => agent.toolKeys.length === 0)).toBe(true);
+    expect(agentRegistry.lead_discovery.toolKeys).toEqual(["web.public_search"]);
+    expect(agentRegistry.lead_discovery.approvalClass).toBe("owner_required");
+    expect(Object.entries(agentRegistry).filter(([key]) => key !== "research" && key !== "lead_discovery").every(([, agent]) => agent.toolKeys.length === 0)).toBe(true);
   });
 
   it("validates version 1 inputs strictly", () => {
@@ -16,6 +18,7 @@ describe("fixed AI agent registry", () => {
     expect(validateAgentInput("planning", { goal: "Plan delivery", context: "", admin: true }).success).toBe(false);
     expect(agentRegistry.planning.approvalClass).toBe("owner_required");
     expect(agentRegistry.planning.dataScopes).toEqual(["projects.selected.minimized"]);
+    expect(validateAgentInput("lead_discovery", { industry: "Health", geography: "Pakistan", services: ["automation"], excludedCompanies: [] }).success).toBe(true);
   });
 
   it("denies unknown agents, unknown tools, and all tools absent from the registry", () => {
