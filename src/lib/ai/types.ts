@@ -2,7 +2,7 @@ import type { z } from "zod";
 
 export type AiProviderId = "openai" | "gemini";
 export type AiAgentKey = "research" | "planning" | "lead_discovery" | "assistant";
-export type AiCapability = "text" | "structured_output" | "tools" | "streaming";
+export type AiCapability = "text" | "structured_output" | "tools" | "streaming" | "web_search";
 export type AiUsage = {
   inputTokens: number | null;
   outputTokens: number | null;

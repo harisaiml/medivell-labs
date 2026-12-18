@@ -40,3 +40,25 @@ export const expenseCategoryLabels: Record<(typeof expenseCategories)[number], s
 export function formatCurrency(amount: number, currency: (typeof currencies)[number]) {
   return new Intl.NumberFormat("en-PK", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
 }
+
+export function toMinorUnits(value: string | number) {
+  const text = String(value);
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(text);
+  if (!match) throw new Error("Invalid monetary amount");
+  return BigInt(match[1]) * BigInt(100) + BigInt((match[2] ?? "").padEnd(2, "0") || "0");
+}
+
+export function formatMinorCurrency(amount: bigint, currency: (typeof currencies)[number]) {
+  const whole = amount / BigInt(100);
+  const fraction = (amount % BigInt(100)).toString().padStart(2, "0");
+  const parts = new Intl.NumberFormat("en-PK", {
+    style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 0,
+  }).formatToParts(whole);
+  let lastInteger = -1;
+  for (let index = 0; index < parts.length; index += 1) if (parts[index].type === "integer") lastInteger = index;
+  return parts.map((part, index) => `${part.value}${index === lastInteger ? `.${fraction}` : ""}`).join("");
+}
+
+export function minorUnitsToDecimal(amount: bigint) {
+  return `${amount / BigInt(100)}.${(amount % BigInt(100)).toString().padStart(2, "0")}`;
+}

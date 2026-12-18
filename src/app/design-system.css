@@ -43,6 +43,7 @@ button,input,select,textarea{font-family:var(--font-sans),Inter,ui-sans-serif,sy
 .crm-button.primary:hover:not(:disabled),.button-primary:hover{background:#810000;border-color:#810000}
 .crm-form-message.success,.crm-pagination a,.crm-heading-actions a,.crm-panel-heading a{color:#aa0003}
 .crm-workspace .crm-panel,.crm-workspace .client-panel,.project-workspace .client-panel,.finance-workspace .client-panel,.ai-usage-metric,.ai-workflows-setup{border-radius:14px}
+.business-analytics{max-width:1240px;margin:0 auto}.business-analytics-period,.business-analytics-note{color:var(--muted);font-size:12px;line-height:1.6}.business-analytics-panel{margin-top:16px}.business-analytics-panel .crm-table caption{padding:0 12px 10px;text-align:left;color:var(--muted);font-size:11px;line-height:1.5}.business-analytics-panel .crm-table td,.business-analytics-panel .crm-table th{white-space:nowrap}
 .executive-dashboard{max-width:1320px}
 .executive-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);align-items:center;gap:28px;min-height:310px;overflow:hidden;margin-bottom:18px;border-radius:24px;background:linear-gradient(135deg,#0a0a0a 0%,#151515 65%,#810000 150%);padding:clamp(26px,4vw,48px);color:#fafbfd}
 .executive-hero::before{position:absolute;z-index:-1;top:-150px;right:5%;width:450px;height:450px;border:1px solid #ffffff17;border-radius:50%;content:"";box-shadow:0 0 0 38px #ffffff06,0 0 0 84px #ffffff04}

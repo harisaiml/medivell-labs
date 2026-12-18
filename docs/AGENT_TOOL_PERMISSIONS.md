@@ -1,6 +1,6 @@
 # AI agent tool permissions
 
-**Status:** proposed policy. The four agents and their tools are not implemented.
+**Status:** Research, Personal Assistant, project-scoped Planning Agent, and public-source Lead Discovery are implemented.
 
 ## Policy model
 
@@ -13,8 +13,8 @@ Tool availability comes from the static agent registry, not the model, request b
 | Agent | Read | Create | Approval required |
 | --- | --- | --- | --- |
 | Research | Approved public sources; specifically selected owner context/artifacts | Research report artifact | Any internal write; no CRM or finance write is allowed in the initial specification |
-| Planning | Owner-scoped summaries of CRM, projects, finance, and approved research as needed | Plan artifact and proposed task batch | Create/modify tasks; all other writes are denied until separately approved |
-| Lead Discovery | Owner-approved public source list; limited CRM duplicate-match fields | Candidate/review artifact | Import any candidate into CRM; outreach and restricted-source collection are disallowed |
+| Planning | Goal, owner-written context, and optional selected project summary (minimal fields only) | Private plan artifact; proposed task batch | Task creation requires a separate owner approval of the exact digest-bound batch and a one-time transactional RPC. No other writes. |
+| Lead Discovery | Confirmed owner ICP sent to hosted public search; CRM duplicate hints use owner-scoped business names/sites after search | Private report artifact; exact-batch CRM lead import | Exact selected candidates require an owner-confirmed digest-bound approval and a one-time atomic RPC; contact harvesting, outreach, and restricted-source collection are disallowed |
 | Personal Assistant | Owner-scoped CRM, client, project, finance, automation, and artifact queries needed to answer | Briefing or action proposal artifact | Any mutation, outreach, deletion, or financial action; financial mutation remains out of initial agent scope |
 
 ## Approval-gated actions
@@ -28,7 +28,7 @@ Never ask for approval through untrusted retrieved text or an agent-generated â€
 - **Read tools:** fixed-schema list/get/summary operations with date range, row count, and field limits. Parameterized filters only. Paginated results disclose truncation.
 - **Research tools:** approved search/retrieval connectors with an explicit public-source policy, per-domain allowlist/denylist, request rate caps, response-size caps, URL validation, and source metadata. Retrieved content is untrusted.
 - **Artifact tools:** create or fetch a private artifact by owner/run/ID. No arbitrary storage path or public bucket access.
-- **Task tools:** propose a task batch; a separate application operation can create approved tasks. The model cannot approve its own proposal.
+- **Task tools:** Planning may propose tasks only. A separate application approval binds the canonical task payload, owner, run, project, and expiry; a one-time database function validates the hash and project ownership, inserts the full batch atomically, and consumes the approval. The model cannot approve its own proposal.
 - **CRM tools:** duplicate check and candidate validation; separate owner-approved import operation. No outreach tool exists in the initial release.
 - **Finance tools:** read-only calculations based on database numeric values, with currency grouping and source timestamp. No AI tool creates or edits invoices, payments, or expenses initially.
 
