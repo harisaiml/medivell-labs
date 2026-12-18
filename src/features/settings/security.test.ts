@@ -6,6 +6,8 @@ const root = resolve(process.cwd(), "src/features/settings");
 const actions = readFileSync(resolve(root, "actions.ts"), "utf8");
 const queries = readFileSync(resolve(root, "queries.ts"), "utf8");
 const component = readFileSync(resolve(root, "components/ai-settings.tsx"), "utf8");
+const profileActionSource = readFileSync(resolve(root, "actions.ts"), "utf8");
+const profileMigration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261212000000_profiles.sql"), "utf8");
 
 describe("AI settings security boundaries", () => {
   it("authenticates writes and derives database ownership from the session", () => {
@@ -19,5 +21,13 @@ describe("AI settings security boundaries", () => {
     expect(component).toMatch(/providerKeys\[provider\]/);
     expect(component).not.toMatch(/password|api.?key.*type=["']password/i);
     expect(queries).not.toMatch(/service_role|serviceRole/i);
+  });
+
+  it("updates only the authenticated owner's existing profile row", () => {
+    expect(profileActionSource).toMatch(/workspaceProfileSchema\.safeParse/);
+    expect(profileActionSource).toMatch(/from\("profiles"\)\.update\([\s\S]+?\.eq\("id", context\.user\.id\)/);
+    expect(profileActionSource).not.toMatch(/profiles[\s\S]{0,300}owner_id.*formData/i);
+    expect(profileMigration).toMatch(/profiles for update to authenticated[\s\S]{0,160}auth\.uid\(\)\) = id/i);
+    expect(profileActionSource).toMatch(/revalidatePath\("\/finance"\)[\s\S]+?revalidatePath\("\/dashboard"\)[\s\S]+?revalidatePath\("\/business-analytics"\)/);
   });
 });

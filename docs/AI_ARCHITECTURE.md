@@ -1,6 +1,6 @@
 # AgencyOS AI architecture
 
-**Status:** gateway foundation, provider/model settings, usage accounting, and owner-only AI usage reporting are implemented. Agent executors, tool dispatch, and live provider requests are not active.
+**Status:** gateway foundation, provider/model settings, usage accounting, owner-only AI usage reporting, read-only Personal Assistant, public-source Research Agent and Lead Discovery, and project-scoped Planning Agent are implemented.
 
 ## Goals and boundaries
 
@@ -35,6 +35,12 @@ flowchart LR
 ```
 
 The diagram describes the target architecture beyond the implemented gateway. `/automations` (shown as AI Workflows in navigation) provides owner-scoped idea notes and a private reference library for workflow export files. It optionally reads bounded workflow and execution summaries from the configured n8n public API. It never imports, triggers, edits, activates, or executes workflow files. Agent execution and n8n callbacks are not connected. `/settings` contains owner-only AI provider/model configuration and budget controls.
+
+The Research Agent makes one synchronous OpenAI Responses API request with only hosted web search, a required-search policy, low search context, and no more than three tool calls. Its input is a confirmed public question/scope only. Owner CRM, client, project, finance, workflow, and artifact data are not included. Source annotations become HTTPS citations; this feature does not independently fetch or validate source contents. The owner may save a private text artifact. Search and token charges are estimates, and the configured cap cannot guarantee the provider invoice because returned search context can vary.
+
+The Planning Agent uses one confirmed structured-output request and no model tools. It may include a minimized summary from one explicitly selected owner project; it does not read CRM, finance, client identity, research artifacts, or workflow data. Its optional task batch is edited and approved separately, then created through a fixed-search-path, owner-checked, one-time database transaction.
+
+The Lead Discovery Agent sends only confirmed owner-entered ICP filters, exclusions, and optional allowed domains to OpenAI hosted public search. The provider must return up to 10 structured business candidates with source citations; every candidate evidence URL must match a citation annotation. CRM duplicate hints use only owner-scoped company names and website hosts after the provider call. No CRM data or personal contact details go to the provider. The owner edits/selects candidates, then approves the exact import batch. A fixed-search-path RPC locks the owner approval, checks its digest and expiry, serializes concurrent imports for that owner, rechecks duplicates, and inserts business-only lead rows atomically. It does not create contact records or send outreach.
 
 ## Responsibilities
 
@@ -78,7 +84,7 @@ n8n connection values use server-only `N8N_API_BASE_URL` (ending in `/api/v1`) a
 - Finance commit `b677f86` is preserved on `codex/finance`; the following workflow note is `8ff2534`.
 - `20261215000000_finance.sql` was applied to the configured Supabase database. The Supabase CLI dry run subsequently reported the remote ledger up to date and no pending migrations. No finance or other business rows were read or changed during verification.
 - Static migration review and finance security tests confirm owner-scoped RLS declarations, composite ownership foreign keys, direct-write restrictions for invoice items/payments, fixed-search-path RPCs, `auth.uid()` checks, and no anonymous RPC grants. A separate live system-catalog read was unavailable because the Node PostgreSQL driver rejected the pooler's certificate chain and the CLI schema dump requires Docker, which is not running. Do not represent catalog-level policy introspection as completed.
-- Review item for a dedicated Finance hardening patch: the UI totals partial payments using JavaScript `number`, which can leave a tiny floating-point balance after exact decimal payments. The payments query is also capped at 2,000 rows. The database RPC remains authoritative and prevents overpayment, but UI totals can be inaccurate at those boundaries. Fix this before finance is relied on for reconciliation; use integer minor units or exact decimal arithmetic and complete pagination/aggregation.
+- Finance reconciliation hardening uses integer minor-unit arithmetic for display totals and paginates all invoice items, payments for the latest 200 invoices, and expense amounts. The expenses table remains limited to the latest 200 rows while its summary covers every owner expense. A failed page prevents the workspace from displaying partial records or totals. The database payment RPC remains authoritative and prevents overpayment.
 
 ## Official references
 
