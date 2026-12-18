@@ -32,11 +32,11 @@ export function MarkInvoiceSentForm({ invoiceId }: { invoiceId: string }) {
   return <form action={action} className="finance-inline-action"><input type="hidden" name="invoiceId" value={invoiceId} /><button type="submit" className="crm-button secondary" disabled={pending}>{pending ? "Updating…" : "Mark sent"}</button><ActionMessage state={state} /></form>;
 }
 
-export function RecordPaymentForm({ invoiceId, balance }: { invoiceId: string; balance: number }) {
+export function RecordPaymentForm({ invoiceId, balance }: { invoiceId: string; balance: string }) {
   const [state, action, pending] = useActionState(recordPaymentAction, initialFinanceActionState);
   return <form action={action} className="finance-payment-form">
     <input type="hidden" name="invoiceId" value={invoiceId} />
-    <label><span className="client-sr-only">Payment amount</span><input name="amount" type="number" min="0.01" max={balance.toFixed(2)} step="0.01" placeholder="Amount received" required /></label>
+    <label><span className="client-sr-only">Payment amount</span><input name="amount" type="number" min="0.01" max={balance} step="0.01" placeholder="Amount received" required /></label>
     <label><span className="client-sr-only">Payment date</span><input name="paidOn" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required /></label>
     <label><span className="client-sr-only">Payment method</span><select name="method" defaultValue="bank_transfer">{paymentMethods.map((method) => <option key={method} value={method}>{paymentMethodLabels[method]}</option>)}</select></label>
     <label><span className="client-sr-only">Payment reference</span><input name="reference" maxLength={160} placeholder="Reference (optional)" /></label>

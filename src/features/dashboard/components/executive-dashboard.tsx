@@ -29,14 +29,20 @@ function MetricCard({ title, value, href, children }: { title: string; value: st
 export function ExecutiveDashboard({ dashboard, error }: { dashboard: ExecutiveDashboardData | null; error: string | null }) {
   return <section className="executive-dashboard" aria-labelledby="executive-dashboard-title">
     {error || !dashboard ? <>
-      <header className="welcome-card"><p className="eyebrow">AGENCY OPERATING SYSTEM</p><h1 id="executive-dashboard-title">Medivell Labs overview</h1><p>Review sales, delivery, and cash flow in one private workspace.</p></header>
+      <header className="executive-hero"><div className="executive-hero-copy"><p className="eyebrow">OWNER OVERVIEW · MEDIVELL LABS</p><h1 id="executive-dashboard-title">Your next move,<br /><em>in view.</em></h1><p>Keep sales, delivery, and cash flow moving from one private workspace.</p></div></header>
       <p className="executive-dashboard-error" role="alert">{error ?? "The workspace overview is not available."}</p>
     </> : <>
-      <header className="welcome-card executive-welcome"><div><p className="eyebrow">AGENCY OPERATING SYSTEM</p><h1 id="executive-dashboard-title">Good to see you.</h1><p>Here is your Medivell Labs workspace at a glance.</p></div><p className="executive-date">{dateValue(dashboard.businessDate)}<span>{dashboard.timezone}</span></p></header>
+      <header className="executive-hero">
+        <div className="executive-hero-copy"><p className="eyebrow">OWNER OVERVIEW · MEDIVELL LABS</p><h1 id="executive-dashboard-title">Your next move,<br /><em>in view.</em></h1><p>A clear view of the work ahead, the clients in play, and the money moving through your agency.</p><p className="executive-date">{dateValue(dashboard.businessDate)}<span>· {dashboard.timezone}</span></p></div>
+        <aside className="executive-hero-aside" aria-label="Agency snapshot">
+          <div className="hero-sticker"><span>LEADS IN PLAY</span><strong>{dashboard.activeLeadCount}</strong><small>new, working, qualified</small></div>
+          <div className="hero-sticker hero-sticker-projects"><span>IN DELIVERY</span><strong>{dashboard.activeProjectCount}</strong><small>active projects</small></div>
+        </aside>
+      </header>
       <div className="executive-metrics" aria-label="Agency summary">
         <MetricCard title="Active leads" value={dashboard.activeLeadCount} href="/crm"><span className="executive-metric-note">New, working, and qualified</span></MetricCard>
         <MetricCard title="Open opportunities" value={dashboard.opportunities.reduce((sum, item) => sum + item.count, 0)} href="/crm"><CurrencyTotals rows={dashboard.opportunities} empty="No open opportunities" /></MetricCard>
-        <MetricCard title="Received this month" value={monthValue(dashboard.monthStart)} href="/finance"><CurrencyTotals rows={dashboard.monthlyRevenue} empty="No payments recorded" /></MetricCard>
+        <MetricCard title="Payments this month" value={dashboard.monthlyRevenue.reduce((sum, item) => sum + item.count, 0)} href="/finance"><span className="executive-metric-note">{monthValue(dashboard.monthStart)}</span><CurrencyTotals rows={dashboard.monthlyRevenue} empty="No payments recorded" /></MetricCard>
         <MetricCard title="Outstanding invoices" value={dashboard.outstandingInvoices.reduce((sum, item) => sum + item.count, 0)} href="/finance"><CurrencyTotals rows={dashboard.outstandingInvoices} empty="No unpaid sent invoices" /></MetricCard>
         <MetricCard title="Active projects" value={dashboard.activeProjectCount} href="/projects"><span className="executive-metric-note">Currently in delivery</span></MetricCard>
       </div>

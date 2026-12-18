@@ -1,6 +1,6 @@
 # AgencyOS agent specifications
 
-**Status:** planned. These are bounded responsibilities, not implemented agents. Each agent is a static registry entry with a versioned prompt, Zod input/output schemas, an explicit tool allowlist, a data-scope policy, and run limits.
+**Status:** Research, Personal Assistant, Planning, and Lead Discovery are implemented in bounded modes. Each agent is a static registry entry with versioned prompts, Zod schemas, an explicit tool allowlist, a data-scope policy, and run limits.
 
 ## Shared contract
 
@@ -10,31 +10,32 @@ The default is read-only. An agent may propose an action, but the server alone d
 
 ## Research Agent
 
-**Purpose:** produce cited research about markets, industries, competitors, ideal customer profiles, pricing, customer pain points, and opportunities.
+**Status:** implemented in public-source mode. **Purpose:** produce cited research about markets, industries, competitors, ideal customer profiles, pricing, customer pain points, and opportunities.
 
-- Inputs: a question, geography, industry, service/ICP scope, time window, and optional owner-selected prior artifacts.
-- Sources: permitted public web search, official company/publication pages, permitted provider research tools, and owner-selected documents. Do not circumvent login, paywalls, CAPTCHAs, robots restrictions, or terms.
+- Inputs: a question, geography, industry, service scope, time window, and optional allowed domains.
+- Sources: OpenAI hosted public web search only. No owner-selected documents or prior artifacts in this phase. Do not circumvent login, paywalls, CAPTCHAs, robots restrictions, or terms.
 - Output: summary, findings, evidence/source list (title, publisher, URL, retrieval date, relevant claim), confidence/unknowns, and a private research report artifact.
-- Permissions: read only owner-selected AgencyOS context and approved public sources; create an artifact. No CRM writes, outreach, financial changes, or record deletion.
+- Permissions: no private AgencyOS context; public search only; optionally create a private report artifact. No CRM writes, outreach, financial changes, or record deletion.
 - Quality: citations must support the associated claims; mark conflicting/old evidence and uncertainty. Do not present generated citations as verified if a source fetch was not completed.
 
 ## Planning Agent
 
-**Purpose:** turn owner goals and business context into service positioning, offers, acquisition strategy, marketing roadmaps, weekly plans, and KPI proposals.
+**Status:** implemented for owner goals and optional single-project planning. **Purpose:** turn owner goals and bounded project context into delivery plans and KPI proposals.
 
-- Inputs: owner question, selected CRM/project/finance summaries, and relevant approved research artifacts.
-- Output: goal, assumptions, measurable outcomes, staged plan, proposed task list with owners/dates/links, risks, and KPI definitions.
-- Permissions: read only the minimum owner-scoped business context; create a plan artifact. Task creation is available only after the owner reviews and approves the exact task batch. No outreach, financial edits, or deletion.
+- Inputs: owner goal, optional owner-written context, and optionally one selected project with only name/status/dates, up to 30 milestone summaries, and up to 50 task summaries. CRM, client identity, finance, saved research, and workflow data are excluded in this phase.
+- Output: goal, assumptions, measurable outcomes, staged plan, proposed task list with due dates and priorities, risks, and KPI definitions.
+- Permissions: read the selected owner-scoped project summary; optionally save a private plan artifact. Task proposals can be edited and created only after a separate owner confirmation bound to the exact task batch; one database transaction creates all tasks and consumes the approval. No project creation, updates/deletes, outreach, or financial edits.
 - Quality: distinguish observed data from recommendations; identify missing data; do not invent actual KPI values or claim a plan has been executed.
 
 ## Lead Discovery Agent (formerly “Lead Scraper”)
 
-**Purpose:** discover and qualify prospective businesses from explicitly permitted public sources.
+**Status:** implemented as an owner-triggered, public-source candidate finder. **Purpose:** discover a short list of prospective businesses matching the owner's stated ideal customer profile.
 
-- Inputs: approved source list, ICP filters, locations, services, exclusion list, and a date/rate limit.
-- Output: candidate business, public evidence/source URLs and dates, qualification explanation, confidence, hiring signals only when public and relevant, and a duplicate-match hint.
-- Permissions: public discovery and owner-scoped duplicate reads; create a review artifact or pending candidates. Inserting/importing into the CRM requires the owner to approve the exact candidate set. No messages, outreach, contact harvesting from restricted sources, CAPTCHA/auth bypass, or record deletion.
-- Quality: use minimal business contact data; cite source evidence; respect robots rules, terms, rate limits, and applicable privacy law. Do not infer sensitive traits.
+- Inputs: industry, geography, services, optional allowed public domains, and explicit company exclusions. The owner reviews the exact request and model/search cost settings before a provider call.
+- Sources: OpenAI hosted public web search, at most three search calls. No crawling, arbitrary URL fetch, authentication/CAPTCHA/paywall bypass, or direct CRM context is sent to the provider.
+- Output: at most 10 business candidates with official site when supported, fit rationale, confidence, and a dated HTTPS evidence citation. Results are suggestions and are not independently verified by AgencyOS.
+- Permissions: owner-scoped duplicate hints use only company names and websites after search. The owner can edit/select candidates and save a private report. Import is a separate exact-payload owner approval and one-time atomic CRM operation; imported leads contain business-level fields and evidence notes, with no contact details unless separately entered by the owner later. No outreach or deletes.
+- Quality: exclude personal contact harvesting and sensitive-trait inference. Require each candidate's evidence URL to match a citation annotation returned by hosted search; omit or reject uncited results. Recheck duplicate state in the import transaction.
 
 ## Personal Assistant
 
@@ -56,6 +57,6 @@ After the gateway and tool/approval foundation are approved and operating:
 1. Personal Assistant in read-only mode.
 2. Research Agent with source citations and private artifacts.
 3. Planning Agent with approval-gated task batches.
-4. Lead Discovery Agent using an owner-approved source allowlist and reviewed CRM imports.
+4. Lead Discovery Agent using an owner-approved source allowlist and reviewed CRM imports. (Implemented.)
 
 Ship and evaluate each agent separately; do not enable all agents in one release.
