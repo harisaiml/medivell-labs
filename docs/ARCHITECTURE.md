@@ -11,9 +11,13 @@
 
 Keep the first release as one Next.js application and one Supabase project. Add infrastructure only for a documented product requirement.
 
+`/settings` lets the authenticated owner update the existing `profiles` display name, default currency, and timezone row. The settings action derives the row ID from the session and uses the profile table's owner update policy; no new schema or auth metadata writes are needed.
+
 ## Executive dashboard
 
 `/dashboard` loads a read-only PostgreSQL summary for the authenticated owner. The function uses the profile timezone for daily/monthly boundaries, groups monetary values by currency, and returns only bounded task and follow-up lists. It runs as the caller and remains subject to existing RLS.
+
+`/business-analytics` reports owner-scoped payment and expense totals for 12 calendar months and a current deal-stage snapshot. `/analytics` remains dedicated to AI usage and safety reporting. Business totals stay grouped by currency and use the existing RLS-protected tables without schema changes.
 
 ## AI infrastructure
 

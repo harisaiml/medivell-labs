@@ -3,8 +3,8 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { assistantLeadRecordSchema, assistantProjectRecordSchema, buildAssistantContext } from "./lead-context";
 
-const assistantAction = readFileSync(resolve(process.cwd(), "src/features/assistant/actions.ts"), "utf8");
 const assistantQueries = readFileSync(resolve(process.cwd(), "src/features/assistant/queries.ts"), "utf8");
+const assistantPayload = readFileSync(resolve(process.cwd(), "src/features/assistant/server-payload.ts"), "utf8");
 
 const lead = {
   company_name: "Northwind Health", website: "https://northwind.example", industry: "Healthcare", country: "Pakistan",
@@ -32,14 +32,14 @@ describe("assistant CRM context projection", () => {
   });
 
   it("re-fetches only the approved lead columns under the authenticated owner", () => {
-    expect(assistantAction).toMatch(/select\("company_name, website, industry, country, lead_source, services_required, status"\)/);
-    expect(assistantAction).toMatch(/\.eq\("owner_id", user\.id\)\.is\("deleted_at", null\)\.in\("id", parsed\.data\.leadIds\)/);
+    expect(assistantPayload).toMatch(/select\("company_name, website, industry, country, lead_source, services_required, status"\)/);
+    expect(assistantPayload).toMatch(/\.eq\("owner_id", ownerId\)\.is\("deleted_at", null\)\.in\("id", request\.leadIds\)/);
     expect(assistantQueries).toMatch(/select\("id, company_name, industry, status"\)/);
     expect(assistantQueries).toMatch(/\.eq\("owner_id", user\.id\)\.is\("deleted_at", null\)/);
-    expect(assistantAction).toMatch(/select\("id, status, starts_on, due_on"\)/);
-    expect(assistantAction).toMatch(/\.eq\("owner_id", user\.id\)\.in\("id", parsed\.data\.projectIds\)/);
-    expect(assistantAction).not.toMatch(/from\("contacts"\)|from\("activities"\)|from\("deals"\)|select\("\*"\)/);
-    expect(assistantAction).not.toMatch(/from\("clients"\)|from\("tasks"\)|from\("project_milestones"\)/);
+    expect(assistantPayload).toMatch(/select\("id, status, starts_on, due_on"\)/);
+    expect(assistantPayload).toMatch(/\.eq\("owner_id", ownerId\)\.in\("id", request\.projectIds\)/);
+    expect(assistantPayload).not.toMatch(/from\("contacts"\)|from\("activities"\)|from\("deals"\)|select\("\*"\)/);
+    expect(assistantPayload).not.toMatch(/from\("clients"\)|from\("tasks"\)|from\("project_milestones"\)/);
   });
 
   it("projects selected projects to anonymized status and dates only", () => {
