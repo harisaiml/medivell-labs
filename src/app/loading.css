@@ -1,0 +1,18 @@
+.app-loading-screen{min-height:calc(100vh - 76px);display:grid;place-items:center;padding:24px}
+.branded-loader{width:min(100%,340px);min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:30px 26px;border:1px solid #e9e7eb;border-radius:24px;background:radial-gradient(ellipse at 50% 32%,#fff 0,#fff 32%,#f7f5f7 100%);box-shadow:0 24px 70px #0a0a0a0d,0 3px 12px #0a0a0a08}
+.branded-loader-mark{width:150px;height:80px;overflow:visible;filter:drop-shadow(0 5px 10px #aa000326)}
+.branded-loader-mark path{fill:none;stroke:#aa0003;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:34 8;animation:branded-infinity-flow 1.25s linear infinite,branded-infinity-glow 2s ease-in-out infinite alternate}
+.branded-loader-kicker{color:#8a8890;font-family:var(--font-mono),monospace;font-size:9px;letter-spacing:.16em}
+.branded-loader-message{color:#36343a;font-family:var(--font-display),sans-serif;font-size:15px;font-weight:600;letter-spacing:-.02em;text-align:center}
+.branded-loader-track{width:132px;height:3px;overflow:hidden;border-radius:4px;background:#e9e6e9}
+.branded-loader-track span{display:block;width:40%;height:100%;border-radius:inherit;background:#aa0003;animation:branded-loader-progress 1.6s cubic-bezier(.65,0,.35,1) infinite}
+.branded-loader-compact{min-height:0;flex-direction:row;gap:12px;padding:16px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.branded-loader-compact .branded-loader-mark{width:58px;height:34px;flex:none}
+.branded-loader-compact .branded-loader-mark path{stroke-width:8}
+.branded-loader-compact .branded-loader-message{color:var(--muted);font-family:var(--font-sans),sans-serif;font-size:11px;font-weight:500;text-align:left}
+.branded-loader-compact .branded-loader-mark path{animation-duration:1.5s,2.4s}
+.executive-loading-heading .branded-loader{width:100%}
+@keyframes branded-infinity-flow{to{stroke-dashoffset:-84}}
+@keyframes branded-infinity-glow{to{filter:drop-shadow(0 2px 16px #aa00034d)}}
+@keyframes branded-loader-progress{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
+@media(prefers-reduced-motion:reduce){.branded-loader-mark path,.branded-loader-track span,.executive-loading-metrics div,.executive-loading-panels div{animation:none!important}.branded-loader-mark path{stroke-dasharray:none}.branded-loader-track span{width:100%;transform:none}}

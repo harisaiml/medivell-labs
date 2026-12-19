@@ -25,13 +25,25 @@ describe("private AgencyOS app polish", () => {
     expect(read("not-found.tsx")).toContain("404 / NOT FOUND");
     expect(read("not-found.tsx")).toContain('href="/"');
     expect(read("loading.tsx")).toContain('aria-busy="true"');
-    expect(read("loading.tsx")).toContain('role="status"');
+    expect(read("../components/BrandedLoader.tsx")).toContain('role="status"');
     const error = read("error.tsx");
     expect(error).toContain("onClick={retry}");
     expect(error).toContain('role="alert"');
     expect(error).toContain('"digest" in error');
     expect(error).not.toContain("error.message");
     expect(error).not.toContain("console.error(error)");
+  });
+
+  it("uses the accessible Medivell infinity loader for navigation and dashboard loading", () => {
+    const loader = read("../components/BrandedLoader.tsx");
+    const styles = read("loading.css");
+    expect(loader).toContain("viewBox=\"0 0 120 64\"");
+    expect(loader).toContain('role="status" aria-live="polite" aria-atomic="true"');
+    expect(read("loading.tsx")).toContain("<BrandedLoader message=");
+    expect(read("dashboard/loading.tsx")).toContain("<BrandedLoader message=");
+    expect(styles).toContain("@keyframes branded-infinity-flow");
+    expect(styles).toContain("@keyframes branded-loader-progress");
+    expect(styles).toContain("prefers-reduced-motion:reduce");
   });
 
   it("uses an app icon that matches the Medivell Labs brand palette", () => {
