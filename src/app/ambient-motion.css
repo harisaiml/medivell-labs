@@ -1,0 +1,4 @@
+@keyframes hero-orbit-breathe{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(0,12px,0) scale(1.04)}}
+@keyframes hero-signal-drift{0%,100%{transform:translate3d(0,0,0);opacity:.75}50%{transform:translate3d(-13px,12px,0);opacity:1}}
+@keyframes metric-glass-sheen{0%,18%{transform:translateX(-150%) skewX(-22deg)}72%,100%{transform:translateX(470%) skewX(-22deg)}}
+@media(prefers-reduced-motion:reduce){.executive-hero::before,.executive-hero::after,.executive-metric-card::before,.hero-sticker{animation:none!important;transition:none!important}.executive-dashboard .executive-metric-card:hover{transform:none!important}.executive-dashboard .hero-sticker:hover{transform:rotate(-4deg)!important}.executive-dashboard .hero-sticker-projects:hover{transform:translateY(18px) rotate(4deg)!important}}
