@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DealForm, DealStageForm, LeadActivityForms, LeadForm, LeadStatusForm, CompleteFollowUpForm } from "./forms";
+import { LeadImportForm } from "./lead-import-form";
 import { dealStages, dealStageLabels, leadStatusLabels } from "../domain";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -94,7 +95,7 @@ export function CrmWorkspace(props: Props) {
       {props.error && <p className="crm-load-error" role="alert">{props.error}</p>}
 
       {tab === "leads" && <section id="crm-panel-leads" role="tabpanel" aria-labelledby="crm-tab-leads" className="crm-panel">
-        <div className="crm-panel-heading"><div><h2>Lead database</h2><p>{props.count.toLocaleString()} records · page {props.page} of {totalPages}</p></div><button type="button" className="crm-button secondary" onClick={() => requestCsvDownload(`/crm/export?${params.toString()}`)} disabled={props.count === 0}>Export filtered CSV</button></div>
+        <div className="crm-panel-heading crm-lead-panel-heading"><div><h2>Lead database</h2><p>{props.count.toLocaleString()} records · page {props.page} of {totalPages}</p></div><LeadImportForm /><div className="crm-lead-actions"><button type="button" className="crm-button secondary" onClick={() => requestCsvDownload(`/crm/export?${params.toString()}`)} disabled={props.count === 0}>Export filtered CSV</button></div></div>
         <form className="crm-filters" method="get" action="/crm">
           <label className="crm-search-label"><span className="sr-only">Search leads</span><input type="search" name="q" maxLength={80} placeholder="Search companies, locations, notes…" defaultValue={props.query} /></label>
           <label className="sr-only" htmlFor="crm-status-filter">Filter by status</label><select id="crm-status-filter" name="status" defaultValue={props.status ?? ""}><option value="">All statuses</option><option value="new">New</option><option value="working">Working</option><option value="qualified">Qualified</option><option value="converted">Converted</option><option value="disqualified">Disqualified</option></select>

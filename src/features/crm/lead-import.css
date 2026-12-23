@@ -1,0 +1,24 @@
+.crm-lead-panel-heading{flex-wrap:wrap}
+.crm-lead-actions{display:flex;align-items:center;gap:8px}
+.crm-lead-import-disclosure{position:relative}
+.crm-lead-import-disclosure>summary{list-style:none;border:1px solid #d9d7de;border-radius:7px;background:#fff;color:#0a0a0a;padding:8px 11px;font-size:10px;font-weight:700;cursor:pointer}
+.crm-lead-import-disclosure>summary::-webkit-details-marker{display:none}
+.crm-lead-import-disclosure>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.crm-lead-import-disclosure>summary::before{content:"＋ ";color:#aa0003}
+.crm-lead-import-disclosure[open]{flex:1 1 100%;order:3}
+.crm-lead-import-panel{display:grid;gap:12px;margin-top:12px;padding:14px;border:1px solid #e7e4eb;border-radius:11px;background:#fbfafc}
+.crm-lead-import-help,.crm-lead-import-summary,.crm-lead-import-message{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.crm-lead-import-panel>.crm-field{max-width:520px}
+.crm-lead-import-panel .crm-field small{color:var(--muted);font-size:9px;line-height:1.5}
+.crm-lead-import-mapping{min-width:0;margin:0;padding:11px;border:1px solid #e7e4eb;border-radius:9px}
+.crm-lead-import-mapping legend{padding:0 5px;font-size:10px;font-weight:700}
+.crm-lead-import-mapping>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.crm-lead-import-mapping .crm-field{min-width:0}
+.crm-lead-import-mapping .crm-field>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crm-lead-import-preview{max-height:280px;overflow:auto;border:1px solid #e6e7eb;border-radius:8px;background:#fff}
+.crm-lead-import-preview:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.crm-lead-import-preview .crm-table{min-width:620px}
+.crm-lead-import-submit{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.crm-lead-import-submit .crm-form-message{flex:1 1 100%;margin:0}
+.crm-lead-import-submit .crm-button{width:auto}
+@media(max-width:560px){.crm-lead-actions{align-items:flex-start;flex-direction:column}.crm-lead-import-disclosure[open]{flex-basis:100%}.crm-lead-import-mapping>div{grid-template-columns:1fr 1fr}.crm-lead-import-panel{padding:11px}}

@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import {
   activityFormSchema, dealFormSchema, dealStageSchema, followUpFormSchema,
-  followUpIdSchema, leadFormSchema, leadStatusSchema, updateLeadFormSchema,
+  followUpIdSchema, leadFormSchema, leadStatusSchema, leadStatuses, updateLeadFormSchema,
 } from "./domain";
+import { MAX_LEAD_IMPORT_ROWS, type LeadImportActionState, type LeadImportOutcome } from "./lead-import";
 
 type ActionState = import("@/lib/form-action-state").FormActionState;
 
@@ -66,6 +68,76 @@ export async function createLeadAction(_previous: ActionState, formData: FormDat
   if (error) return actionError(error.code === "23505" ? "That contact email is already used by another lead." : undefined);
   revalidatePath("/crm");
   return { error: null, success: "Lead added." };
+}
+
+const submittedLeadRecordSchema = z.object({
+  companyName: z.string(), contactName: z.string(), contactEmail: z.string().nullable(), contactPhone: z.string().nullable(),
+  website: z.string().nullable(), linkedinUrl: z.string().nullable(), instagramUrl: z.string().nullable(),
+  otherSocialUrl: z.string().nullable(), country: z.string().nullable(), location: z.string().nullable(),
+  industry: z.string().nullable(), leadSource: z.string().nullable(), servicesRequired: z.array(z.string()).max(100),
+  leadStatus: z.enum(leadStatuses), notes: z.string().nullable(),
+}).strict();
+
+const importLeadRowsSchema = z.array(z.object({
+  rowNumber: z.number().int().min(2).max(10001),
+  record: submittedLeadRecordSchema,
+}).strict()).min(1).max(MAX_LEAD_IMPORT_ROWS);
+
+export async function importLeadsAction(_previous: LeadImportActionState, formData: FormData): Promise<LeadImportActionState> {
+  const serialized = text(formData, "records");
+  if (!serialized || serialized.length > 900_000) {
+    return { error: "The import data is too large. Split the spreadsheet into smaller files and try again.", success: null, outcomes: [] };
+  }
+
+  let submitted: unknown;
+  try { submitted = JSON.parse(serialized); }
+  catch { return { error: "The import preview is invalid. Select the spreadsheet again.", success: null, outcomes: [] }; }
+  const parsedRows = importLeadRowsSchema.safeParse(submitted);
+  if (!parsedRows.success) {
+    return { error: "The import preview contains invalid data. Review the spreadsheet and try again.", success: null, outcomes: [] };
+  }
+
+  const validatedRows = parsedRows.data.map(({ rowNumber, record }) => {
+    const parsed = leadFormSchema.safeParse({
+      ...record,
+      contactEmail: record.contactEmail ?? "", contactPhone: record.contactPhone ?? "",
+      website: record.website ?? "", linkedinUrl: record.linkedinUrl ?? "",
+      instagramUrl: record.instagramUrl ?? "", otherSocialUrl: record.otherSocialUrl ?? "",
+      country: record.country ?? "", location: record.location ?? "", industry: record.industry ?? "",
+      leadSource: record.leadSource ?? "", servicesRequired: record.servicesRequired.join(", "), notes: record.notes ?? "",
+    });
+    return parsed.success ? { rowNumber, lead: parsed.data } : null;
+  });
+  if (validatedRows.some((row) => row === null)) {
+    return { error: "Some lead rows failed server validation. Select the file and review the preview again.", success: null, outcomes: [] };
+  }
+
+  const context = await authContext();
+  if (!context) return { error: "Your session ended. Sign in again to continue.", success: null, outcomes: [] };
+
+  const safeRows = validatedRows.filter((row): row is NonNullable<typeof row> => row !== null);
+  const outcomes: LeadImportOutcome[] = [];
+  for (let start = 0; start < safeRows.length; start += 8) {
+    const batch = await Promise.all(safeRows.slice(start, start + 8).map(async ({ rowNumber, lead }) => {
+      try {
+        const { error } = await context.supabase.rpc("create_crm_lead", leadRpcValues(lead));
+        return { rowNumber, status: error ? error.code === "23505" ? "duplicate" as const : "failed" as const : "imported" as const };
+      } catch {
+        return { rowNumber, status: "failed" as const };
+      }
+    }));
+    outcomes.push(...batch);
+  }
+
+  const imported = outcomes.filter((item) => item.status === "imported").length;
+  const duplicates = outcomes.filter((item) => item.status === "duplicate").length;
+  const failed = outcomes.filter((item) => item.status === "failed").length;
+  if (imported) revalidatePath("/crm");
+  return {
+    error: failed ? `${failed} row${failed === 1 ? "" : "s"} could not be saved. Check the results before starting another import.` : null,
+    success: `${imported} lead${imported === 1 ? "" : "s"} imported · ${duplicates} duplicate${duplicates === 1 ? "" : "s"} skipped · ${failed} row${failed === 1 ? "" : "s"} failed.`,
+    outcomes,
+  };
 }
 
 export async function updateLeadAction(_previous: ActionState, formData: FormData): Promise<ActionState> {

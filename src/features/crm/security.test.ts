@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261213000000_sales_crm.sql"), "utf8");
+const actions = readFileSync(resolve(process.cwd(), "src/features/crm/actions.ts"), "utf8");
+const importForm = readFileSync(resolve(process.cwd(), "src/features/crm/components/lead-import-form.tsx"), "utf8");
 const tables = ["leads", "contacts", "deals", "activities", "follow_ups"];
 
 function argumentTypes(statement: string, functionName: string) {
@@ -43,5 +45,29 @@ describe("CRM database security migration", () => {
     const grant = migration.slice(migration.indexOf(`grant execute on function public.${name}(`));
     expect(argumentTypes(definition, name)).toEqual(argumentTypes(revoke, name));
     expect(argumentTypes(definition, name)).toEqual(argumentTypes(grant, name));
+  });
+
+  it("revalidates every imported row with the owner-scoped lead schema and existing CRM RPC", () => {
+    const start = actions.indexOf("export async function importLeadsAction(");
+    const importAction = actions.slice(start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(importAction).toContain("importLeadRowsSchema.safeParse(submitted)");
+    expect(importAction).toContain("leadFormSchema.safeParse");
+    expect(importAction).toContain('const context = await authContext()');
+    expect(importAction).toContain('context.supabase.rpc("create_crm_lead"');
+    expect(importAction).toContain('error.code === "23505" ? "duplicate"');
+    expect(importAction).toContain('revalidatePath("/crm")');
+    expect(importAction).not.toContain("service_role");
+  });
+
+  it("keeps spreadsheet bytes in the browser and requires review before submission", () => {
+    expect(importForm).toMatch(/^"use client";/);
+    expect(importForm).toContain('accept=".csv,.xlsx');
+    expect(importForm).toContain("parseCsv(await file.text())");
+    expect(importForm).toContain('import("read-excel-file/browser")');
+    expect(importForm).toContain("Column mapping");
+    expect(importForm).toContain("Lead import preview");
+    expect(importForm).toContain('name="records"');
+    expect(importForm).not.toMatch(/<input[^>]*type="file"[^>]*name=/);
   });
 });
