@@ -26,6 +26,7 @@ It is intentionally an internal tool for one agency owner. The initial release h
 | --- | --- |
 | **Executive dashboard** | A quick view of current work, follow-ups, and business activity. |
 | **CRM and sales** | Keep leads and opportunities organized through the sales pipeline. |
+| **VSL / Sales Ops** | Store private contracts and sales documents alongside Loom, Drive and other web links. Search and filter entries using renameable labels. |
 | **Client onboarding** | Convert a won opportunity into an owner-managed client record and track the onboarding checklist. |
 | **Project delivery** | Organize client projects with milestones, tasks, priorities, and due dates. |
 | **Finance** | Create invoices, record manual payments, track expenses, and view balances by currency. AgencyOS does not process payments. |

@@ -8,6 +8,7 @@ import { isWorkspaceRouteActive } from "@/features/workspace/navigation";
 function NavigationIcon({ name }: { name: (typeof modules)[number]["icon"] }) {
   const common = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, strokeWidth: 1.7 };
   switch (name) {
+    case "sales-ops": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m10 9 5 3-5 3z" /></svg>;
     case "overview": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>;
     case "crm": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5M8 10h5M10.5 7.5v5" /></svg>;
     case "lead-magnets": return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="M5 3.5h9l5 5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" /><path d="M14 3.5V9h5M8.5 13h7M8.5 16.5h7" /></svg>;

@@ -1,6 +1,7 @@
 export const modules = [
   { href: "/dashboard", label: "Overview", icon: "overview", group: "Workspace" },
   { href: "/crm", label: "Sales CRM", icon: "crm", group: "Workspace" },
+  { href: "/sales-ops", label: "VSL / Sales Ops", icon: "sales-ops", group: "Workspace" },
   { href: "/lead-magnets", label: "Lead Magnets", icon: "lead-magnets", group: "Workspace" },
   { href: "/clients", label: "Clients", icon: "clients", group: "Workspace" },
   { href: "/projects", label: "Projects", icon: "projects", group: "Workspace" },

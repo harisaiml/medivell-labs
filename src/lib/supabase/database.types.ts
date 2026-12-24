@@ -31,6 +31,18 @@ type CrmLeadArgs = {
 export interface Database {
   public: {
     Tables: {
+      sales_ops_entries: Table<
+        { id: string; owner_id: string; title: string; type: string; notes: string | null; url: string | null; storage_path: string | null; original_filename: string | null; created_at: string },
+        { id: string; owner_id: string; title: string; type: string; notes: string | null; url: string | null; storage_path: string | null; original_filename: string | null }
+      >;
+      sales_ops_labels: Table<
+        { id: string; owner_id: string; name: string },
+        { id?: string; owner_id: string; name: string }
+      >;
+      sales_ops_entry_labels: Table<
+        { entry_id: string; label_id: string; owner_id: string },
+        { entry_id: string; label_id: string; owner_id: string }
+      >;
       website_pages: Table<
         { id: string; owner_id: string; name: string; url: string; page_type: WebsitePageType; status: WebsitePageStatus; campaign: string | null; notes: string | null; last_reviewed_on: string | null; created_at: string; updated_at: string },
         { owner_id: string; name: string; url: string; page_type: WebsitePageType; status?: WebsitePageStatus; campaign?: string | null; notes?: string | null; last_reviewed_on?: string | null; id?: string; created_at?: string; updated_at?: string },
@@ -169,6 +181,10 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      save_sales_ops_entry: {
+        Args: { p_id: string; p_title: string; p_type: string; p_notes: string | null; p_url: string | null; p_storage_path: string | null; p_filename: string | null; p_label_ids: string[]; p_update: boolean };
+        Returns: undefined;
+      };
       create_project_from_template: {
         Args: { p_client_id: string; p_name: string; p_description: string | null; p_starts_on: string | null; p_due_on: string | null; p_template_key: "blank" | "website_landing_page" | "brand_identity" | "ai_workflow_delivery" };
         Returns: string;
